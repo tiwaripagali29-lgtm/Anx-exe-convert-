@@ -1,0 +1,22 @@
+{
+  "name": "anx-desktop",
+  "version": "1.0.0",
+  "description": "ANX Desktop App",
+  "main": "main.js",
+  "author": "ANSH",
+  "scripts": {
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.ansh.anxdesktop",
+    "productName": "ANX Desktop",
+    "win": {
+      "target": "nsis",
+      "artifactName": "ANX-Desktop-Setup.exe"
+    }
+  }
+}
