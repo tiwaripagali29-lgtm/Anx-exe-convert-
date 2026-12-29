@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FF6B35">
+<title>Indian Arcade — Play. Learn. Win.</title>
+<style>
+:root{--saffron:#FF6B35;--green:#138808;--green-light:#2ECC71;--navy:#1A1A2E;--bg:#FFF9F0;--card:#FFFFFF;--text:#1A1A1A;--muted:#6B6B6B;--border:#E8E0D5;--danger:#D32F2F;--blue:#2563EB;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden;}
+.hidden{display:none !important;}
+#splash{position:fixed;inset:0;z-index:999;background:linear-gradient(135deg,#FF9933 0%,#FF6B35 45%,#1A1A2E 55%,#138808 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;opacity:1;transition:opacity .6s ease,visibility .6s;}
+#splash.out{opacity:0;visibility:hidden;}
+.splash-company{font-size:0.85rem;font-weight:800;letter-spacing:3px;opacity:.9;}
+.splash-logo{width:150px;height:150px;animation:logoPop .7s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes logoPop{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+.splash-title{font-size:1.6rem;font-weight:900;letter-spacing:1px;}
+.splash-tag{font-size:0.85rem;font-weight:600;color:#FFD8B8;letter-spacing:1px;}
+.splash-loading{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:0.82rem;font-weight:700;color:#fff;}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.app{max-width:480px;margin:0 auto;width:100%;display:flex;flex-direction:column;flex:1;min-height:100vh;}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1rem;}
+.logo-icon{width:30px;height:30px;}
+.header-right{display:flex;align-items:center;gap:8px;}
+.xp-pill{display:flex;align-items:center;gap:5px;background:#FFF1E6;padding:5px 10px;border-radius:999px;font-weight:700;font-size:0.75rem;color:#C2410C;border:1px solid #FFD8B8;}
+.avatar-btn{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-weight:800;font-size:0.85rem;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;background-size:cover;background-position:center;}
+.avatar-btn img{width:100%;height:100%;object-fit:cover;}
+main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;padding-bottom:84px;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 10px;max-width:480px;margin:0 auto;}
+.nav-btn{border:none;background:transparent;font-family:inherit;font-size:0.68rem;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 10px;border-radius:10px;}
+.nav-btn .ic{font-size:1.15rem;}
+.nav-btn.active{color:var(--saffron);}
+.card{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--border);box-shadow:0 2px 10px rgba(0,0,0,.03);}
+.btn{padding:14px;border-radius:14px;border:none;font-family:inherit;font-weight:800;font-size:0.95rem;cursor:pointer;transition:transform .1s,opacity .15s;}
+.btn:active{transform:scale(.97);}
+.btn.primary{background:var(--saffron);color:#fff;}
+.btn.green{background:var(--green);color:#fff;}
+.btn.outline{background:#fff;border:1.5px solid var(--border);color:var(--text);}
+.btn.danger{background:var(--danger);color:#fff;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.input-wrap{position:relative;}
+input.field{width:100%;padding:13px 46px 13px 15px;border-radius:13px;border:1.5px solid var(--border);font-size:0.95rem;font-family:inherit;font-weight:600;outline:none;background:#fff;}
+input.field:focus{border-color:var(--saffron);}
+.field-label{font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:5px;display:block;}
+.eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:8px;font-size:1rem;color:var(--muted);}
+.auth-wrap{padding:20px 16px;display:flex;flex-direction:column;gap:16px;justify-content:center;flex:1;}
+.auth-logo{width:84px;height:84px;margin:0 auto;}
+.auth-title{text-align:center;font-size:1.4rem;font-weight:900;}
+.auth-sub{text-align:center;font-size:0.82rem;color:var(--muted);margin-top:-8px;}
+.auth-tabs{display:flex;background:#F3EDE4;border-radius:12px;padding:4px;gap:4px;}
+.auth-tab{flex:1;padding:10px;border:none;background:transparent;border-radius:9px;font-weight:700;font-size:0.85rem;color:var(--muted);cursor:pointer;font-family:inherit;}
+.auth-tab.active{background:#fff;color:var(--saffron);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.auth-form{display:flex;flex-direction:column;gap:12px;}
+.link-btn{background:none;border:none;color:var(--saffron);font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;text-decoration:underline;}
+.hub-greet{font-size:1.1rem;font-weight:800;}
+.hub-sub{font-size:0.82rem;color:var(--muted);}
+.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.game-card{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.03);}
+.game-card:active{transform:scale(.97);}
+.game-emoji{font-size:2.1rem;}
+.game-name{font-weight:800;font-size:0.95rem;}
+.game-desc{font-size:0.72rem;color:var(--muted);line-height:1.35;}
+.game-tag{align-self:flex-start;font-size:0.65rem;font-weight:800;padding:3px 8px;border-radius:999px;background:#FFF1E6;color:#C2410C;}
+.lb-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;background:#FAFAFA;border:1px solid var(--border);margin-bottom:8px;}
+.lb-row.me{background:#FFF1E6;border-color:#FFD8B8;}
+.lb-rank{font-weight:900;width:28px;text-align:center;font-size:0.9rem;}
+.lb-avatar{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:0.8rem;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;background-size:cover;background-position:center;}
+.lb-avatar img{width:100%;height:100%;object-fit:cover;}
+.lb-name{flex:1;font-weight:700;font-size:0.9rem;display:flex;align-items:center;gap:6px;}
+.lb-meta{font-size:0.75rem;color:var(--muted);font-weight:600;}
+.pro-badge{background:linear-gradient(135deg,#FFD700,#FF6B35);color:#fff;font-size:0.6rem;font-weight:900;padding:2px 6px;border-radius:999px;}
+.pro-hero{background:linear-gradient(135deg,#FF9933,#FF6B35 55%,#138808);border-radius:20px;padding:22px;color:#fff;text-align:center;}
+.pro-hero h2{font-size:1.4rem;font-weight:900;margin-bottom:4px;}
+.pro-hero p{font-size:0.82rem;opacity:.92;}
+.pro-price{font-size:1.8rem;font-weight:900;margin:10px 0 2px;}
+.pro-feature{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.88rem;font-weight:600;}
+.pro-feature:last-child{border-bottom:none;}
+.pro-check{color:var(--green);font-weight:900;}
+.upi-box{background:#F3EDE4;border:2px dashed var(--saffron);border-radius:14px;padding:14px;text-align:center;margin:12px 0;}
+.upi-id{font-size:1.2rem;font-weight:900;color:var(--saffron);letter-spacing:0.5px;cursor:pointer;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-weight:700;font-size:0.9rem;display:flex;align-items:center;gap:6px;}
+.setting-sub{font-size:0.72rem;color:var(--muted);}
+.game-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.back-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.game-title{font-weight:900;font-size:1.05rem;}
+.clue-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px;background:linear-gradient(180deg,#FFFBF5,#FFF4E8);border-radius:16px;border:1px dashed #FFD8B8;min-height:140px;justify-content:center;}
+.clue-emoji{font-size:3.6rem;}
+.clue-text{font-size:1rem;font-weight:700;text-align:center;line-height:1.4;padding:0 6px;}
+.clue-hint{font-size:0.76rem;color:var(--muted);font-style:italic;}
+.option-btn{width:100%;padding:15px 18px;border-radius:14px;border:1.5px solid var(--border);background:#FAFAFA;font-weight:700;font-size:0.92rem;cursor:pointer;font-family:inherit;color:var(--text);text-align:left;margin-bottom:9px;}
+.option-btn.correct{background:#E8F5E9;border-color:var(--green);color:var(--green);}
+.option-btn.wrong{background:#FFEBEE;border-color:var(--danger);color:var(--danger);}
+.option-btn.dim{opacity:.5;}
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.ttt-cell{aspect-ratio:1;border-radius:16px;border:none;background:#F3EDE4;cursor:pointer;font-size:2.4rem;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.ttt-cell.x{color:var(--blue);}
+.ttt-cell.o{color:var(--saffron);}
+.ttt-score{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:800;background:#F3EDE4;padding:10px 16px;border-radius:14px;font-size:0.9rem;}
+.ttt-score .vs{background:#fff;padding:4px 10px;border-radius:8px;color:var(--saffron);}
+.ws-wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:10px 0;}
+.ws-tube{width:54px;height:170px;border-radius:0 0 24px 24px;border:2px solid #D8CFC2;background:#F8F4EE;display:flex;flex-direction:column-reverse;overflow:hidden;cursor:pointer;transition:transform .12s;}
+.ws-tube:active{transform:scale(.97);}
+.ws-tube.selected{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(255,107,53,.25);}
+.ws-layer{width:100%;flex:0 0 25%;}
+.bb-board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#F3EDE4;padding:6px;border-radius:14px;touch-action:manipulation;user-select:none;}
+.bb-cell{aspect-ratio:1;border-radius:5px;background:#E6DDD0;position:relative;}
+.bb-cell.filled{box-shadow:inset 0 -2px 0 rgba(0,0,0,.15);}
+.bb-cell.ghost{outline:2px dashed #00BCD4;outline-offset:-2px;background:rgba(0,188,212,.18) !important;box-shadow:0 0 0 1px rgba(0,188,212,.4) inset;}
+.bb-cell.ghost-best{outline:2.5px solid #FFD700;outline-offset:-2px;box-shadow:0 0 0 2px rgba(255,215,0,.5) inset, 0 0 8px rgba(255,215,0,.6) !important;}
+.bb-tray{display:flex;justify-content:space-around;align-items:center;gap:8px;margin-top:14px;min-height:84px;background:#F3EDE4;border-radius:14px;padding:8px;}
+.bb-piece{display:grid;gap:2px;padding:6px;border-radius:8px;cursor:pointer;opacity:1 !important;}
+.bb-piece.selected{outline:2.5px solid var(--saffron);outline-offset:2px;transform:scale(1.05);}
+.bb-piece.dead{border:1.5px dashed #e57373;background:rgba(229,115,115,.08);}
+.bb-pcell{width:15px;height:15px;border-radius:3px;background:transparent;opacity:1 !important;}
+.bb-pcell.on{opacity:1 !important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);}
+.bb-score{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:900;font-size:1rem;}
+.overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(26,26,46,.55);backdrop-filter:blur(3px);padding:20px;}
+.overlay-card{background:#fff;border-radius:24px;padding:26px 22px;text-align:center;width:100%;max-width:340px;animation:pop .28s ease;}
+@keyframes pop{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.overlay-emoji{font-size:3.2rem;margin-bottom:8px;}
+.overlay-title{font-size:1.35rem;font-weight:900;margin-bottom:4px;}
+.overlay-sub{font-size:0.86rem;color:var(--muted);margin-bottom:18px;}
+.overlay-actions{display:flex;flex-direction:column;gap:9px;}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(16px);background:#1A1A2E;color:#fff;padding:11px 20px;border-radius:999px;font-size:0.82rem;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;z-index:100;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(26,26,46,.55);backdrop-filter:blur(3px);padding:20px;}
+.modal-card{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:340px;animation:pop .25s ease;}
+.modal-title{font-size:1.05rem;font-weight:900;margin-bottom:6px;}
+.modal-sub{font-size:0.8rem;color:var(--muted);margin-bottom:14px;line-height:1.4;}
+.modal-actions{display:flex;gap:9px;margin-top:14px;}
+.modal-actions .btn{flex:1;padding:12px;font-size:0.88rem;}
+#banScreen{position:fixed;inset:0;z-index:9999;background:#0F0F17;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;gap:14px;}
+.ban-emoji{font-size:3.8rem;}
+.ban-title{font-size:1.5rem;font-weight:900;color:#FF6B6B;}
+.ban-sub{font-size:0.88rem;color:#C8C8E0;max-width:320px;line-height:1.5;}
+.ban-reason{background:#1A1A26;border:1.5px solid #6B1D1D;border-radius:14px;padding:14px;font-size:0.9rem;font-weight:700;color:#FFB347;width:100%;max-width:340px;word-break:break-word;}
+.ban-btn{padding:14px 22px;border-radius:14px;border:none;background:#FF6B35;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;width:100%;max-width:340px;font-family:inherit;}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-company">ANX STUDIOS</div>
+  <div class="splash-logo" id="splashLogo"></div>
+  <div class="splash-title">Indian Arcade</div>
+  <div class="splash-tag">Play. Learn. Win.</div>
+  <div class="splash-loading"><span class="spinner"></span><span>Loading...</span></div>
+</div>
+
+<div id="authScreen" class="hidden">
+  <div class="app"><div class="auth-wrap">
+    <div class="auth-logo" id="authLogo"></div>
+    <div class="auth-title">Indian Arcade</div>
+    <div class="auth-sub">by ANX Studios</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-authtab="create">Create Account</button>
+      <button class="auth-tab" data-authtab="existing">Existing Account</button>
+    </div>
+    <div id="createForm" class="auth-form card">
+      <div><label class="field-label">Email</label><input type="email" id="createEmail" class="field" placeholder="you@email.com" style="padding-right:15px;"></div>
+      <div><label class="field-label">Password</label><div class="input-wrap"><input type="password" id="createPass" class="field" placeholder="min 6 characters"><button type="button" class="eye-btn" id="eyeCreate">👁</button></div></div>
+      <button class="btn primary" id="createBtn">Create Account</button>
+      <button class="link-btn" id="resendBtn" style="align-self:center;">Resend verification email</button>
+      <div id="verifyBox" class="hidden" style="text-align:center;background:#FFF8E1;padding:12px;border-radius:12px;font-size:0.82rem;color:#8D6E00;">A confirmation link has been sent. Verify your email and tap below.</div>
+      <button class="btn green hidden" id="verifiedBtn">I Have Verified ✓</button>
+    </div>
+    <div id="existingForm" class="auth-form card hidden">
+      <div><label class="field-label">Email</label><input type="email" id="loginEmail" class="field" placeholder="you@email.com" style="padding-right:15px;"></div>
+      <div><label class="field-label">Password</label><div class="input-wrap"><input type="password" id="loginPass" class="field" placeholder="Your password"><button type="button" class="eye-btn" id="eyeLogin">👁</button></div></div>
+      <button class="btn primary" id="loginBtn">Login</button>
+      <button class="link-btn" id="forgotPassBtn" style="align-self:center;">Forgot password?</button>
+      <div id="loginVerifyHint" class="hidden" style="text-align:center;background:#FFF8E1;padding:10px;border-radius:12px;font-size:0.78rem;color:#8D6E00;line-height:1.4;">Email verify nahi hua. Verification link bheja gaya hai. Inbox/Spam mein link kholo, phir yahin Login dabao.</div>
+      <button class="btn green hidden" id="resendFromLogin">Resend verification email</button>
+    </div>
+  </div></div>
+</div>
+
+<div id="mainApp" class="hidden">
+  <div class="app">
+    <header>
+      <div class="logo"><span class="logo-icon" id="headerLogo"></span><span>Indian Arcade</span></div>
+      <div class="header-right"><div class="xp-pill">⭐ <span id="headerLevel">Lv 1</span></div><button class="avatar-btn" id="profileBtn">N</button></div>
+    </header>
+    <main>
+      <section id="screen-home">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="hub-greet" id="greetText">Hey!</div>
+          <div class="hub-sub" id="greetSub">Pick a game and earn XP.</div>
+          <div style="margin-top:12px;height:10px;background:#F3EDE4;border-radius:999px;overflow:hidden;"><div id="xpBar" style="height:100%;background:linear-gradient(90deg,var(--saffron),var(--green));width:0%;transition:width .4s;"></div></div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:5px;" id="xpText">0 / 50 XP</div>
+        </div>
+        <div class="game-grid" id="gameGrid"></div>
+      </section>
+      <section id="screen-leaderboard" class="hidden"><div class="game-top" style="margin-bottom:12px;"><div class="game-title">🏆 Global Leaderboard</div></div><div id="lbList"></div></section>
+      <section id="screen-pro" class="hidden">
+        <div class="pro-hero"><h2>⚡ Indian Arcade Pro</h2><p>Supercharge your experience</p><div class="pro-price">₹20 <span style="font-size:0.9rem;font-weight:600;">/ month</span></div><p id="proStatusText">Not active</p></div>
+        <div class="card" style="margin-top:14px;">
+          <div class="pro-feature"><span class="pro-check">✓</span> Double XP in every game</div>
+          <div class="pro-feature"><span class="pro-check">✓</span> Custom profile picture</div>
+          <div class="pro-feature"><span class="pro-check">✓</span> Exclusive Pro badge on leaderboard</div>
+          <div class="pro-feature"><span class="pro-check">✓</span> Daily bonus: +25 XP</div>
+          <div class="upi-box"><div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:4px;">Pay ₹20 via UPI:</div><div class="upi-id" id="upiIdText">naitikxop@fam</div><div style="font-size:0.7rem;color:var(--muted);margin-top:4px;">(Tap to copy UPI ID)</div></div>
+          <button class="btn primary" id="buyProBtn" style="width:100%;margin-top:10px;">I Paid — Send Verification Email</button>
+          <div id="proPendingNote" class="hidden" style="margin-top:10px;text-align:center;font-size:0.78rem;color:#8D6E00;background:#FFF8E1;padding:10px;border-radius:10px;">Request sent! Admin will verify your payment and activate Pro within 24 hours.</div>
+        </div>
+      </section>
+      <section id="screen-settings" class="hidden">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><div class="avatar-btn" id="settingsAvatar" style="width:54px;height:54px;font-size:1.2rem;"></div><div><div id="settingsName" style="font-weight:800;display:flex;align-items:center;gap:6px;">Name</div><div id="settingsLevel" style="font-size:0.76rem;color:var(--muted);">Level 1</div></div></div>
+          <div class="setting-row"><div><div class="setting-label">Profile Colour</div><div class="setting-sub">Choose your avatar colour (free)</div></div><button class="btn outline" id="changeColorBtn" style="padding:9px 14px;font-size:0.8rem;">Change</button></div>
+          <div class="setting-row"><div><div class="setting-label">Profile Picture</div><div class="setting-sub" id="picSub">Pro feature — upgrade to unlock</div></div><button class="btn outline" id="changePicBtn" style="padding:9px 14px;font-size:0.8rem;">Change</button><input type="file" id="picInput" accept="image/*" class="hidden"></div>
+          <div class="setting-row"><div><div class="setting-label">Change Name</div><div class="setting-sub">Unique username</div></div><button class="btn outline" id="changeNameBtn" style="padding:9px 14px;font-size:0.8rem;">Change</button></div>
+          <div class="setting-row"><div><div class="setting-label">Sound Effects</div><div class="setting-sub">Win, lose, tap sounds</div></div><button class="btn outline" id="soundBtn" style="padding:9px 14px;font-size:0.8rem;">ON</button></div>
+          <div class="setting-row"><div><div class="setting-label">About</div><div class="setting-sub">Indian Arcade — India's own arcade. Guess India, Block Blast, Tic Tac Toe and Water Sort — all in one place.</div></div></div>
+          <div class="setting-row"><div><div class="setting-label">Support</div><div class="setting-sub" id="supportEmailText">support.anx.studios@gmail.com</div></div><button class="btn outline" id="supportBtn" style="padding:9px 14px;font-size:0.8rem;">Mail</button></div>
+          <div class="setting-row hidden" id="adminRow"><div><div class="setting-label">Admin Panel</div><div class="setting-sub">Approve Pro payments</div></div><button class="btn primary" id="adminBtn" style="padding:9px 14px;font-size:0.8rem;">Open</button></div>
+          <div class="setting-row"><div><div class="setting-label">Logout</div><div class="setting-sub">Sign out of your account</div></div><button class="btn danger" id="logoutBtn" style="padding:9px 14px;font-size:0.8rem;">Logout</button></div>
+          <div class="setting-row"><div><div class="setting-label">Delete account</div><div class="setting-sub">Permanently delete your account and data</div></div><button class="btn danger" id="deleteAccBtn" style="padding:9px 14px;font-size:0.8rem;">Delete</button></div>
+        </div>
+      </section>
+      <section id="screen-game" class="hidden"></section>
+      <section id="screen-admin" class="hidden"><div class="game-top" style="margin-bottom:12px;"><button class="back-btn" id="adminBack">←</button><div class="game-title">🛡 Admin — Pro Requests</div><div style="width:38px;"></div></div><div id="adminList"></div></section>
+    </main>
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-btn active" data-nav="home"><span class="ic">🏠</span>Home</button>
+      <button class="nav-btn" data-nav="leaderboard"><span class="ic">🏆</span>Leaderboard</button>
+      <button class="nav-btn" data-nav="pro"><span class="ic">⚡</span>Pro</button>
+      <button class="nav-btn" data-nav="settings"><span class="ic">⚙️</span>Settings</button>
+    </nav>
+  </div>
+</div>
+
+<div id="overlay" class="overlay hidden"><div class="overlay-card"><div class="overlay-emoji" id="ovEmoji">🎉</div><div class="overlay-title" id="ovTitle">You Win!</div><div class="overlay-sub" id="ovSub"></div><div class="overlay-actions"><button class="btn green" id="ovPrimary">Play Again</button><button class="btn outline" id="ovHome">🏠 Home</button></div></div></div>
+<div id="nameModal" class="modal hidden"><div class="modal-card"><div class="modal-title" id="nameModalTitle">Choose your username</div><div class="modal-sub" id="nameModalSub">Pick a unique name (3–15 characters). This will appear on the leaderboard.</div><input type="text" id="nameInput" class="field" placeholder="e.g. ArcadeKing" maxlength="15" style="padding-right:15px;"><div class="modal-actions"><button class="btn outline" id="nameCancelBtn">Cancel</button><button class="btn primary" id="nameConfirmBtn">Save</button></div></div></div>
+<div id="banScreen" class="hidden"><div class="ban-emoji">🚫</div><div class="ban-title">You Are Banned</div><div class="ban-sub" id="banSubText">You have been banned by an admin. You can appeal via email.</div><div class="ban-reason" id="banReasonText">Reason: —</div><button class="ban-btn" id="appealBtn">📧 Appeal via Email</button></div>
+<div id="deleteModal" class="modal hidden"><div class="modal-card"><div class="modal-title">Delete account?</div><div class="modal-sub">Aapka account, XP, level, stars aur username permanently delete ho jayega. Ye undo nahi hoga.</div><div class="modal-actions"><button class="btn outline" id="delCancelBtn">Cancel</button><button class="btn danger" id="delConfirmBtn" disabled>Confirm (3)</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<script>
+(function(){
+  try {
+    var html = document.documentElement.outerHTML || "";
+    if (html.length < 25000) {
+      document.body.innerHTML = '<div style="background:#0F0F17;color:#fff;font-family:sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:26px;text-align:center;font-size:1rem;">⚠️ File tampered — reinstall Indian Arcade.</div>';
+      throw new Error("INTEGRITY_FAIL");
+    }
+  } catch(e) {
+    if (String(e.message).indexOf("INTEGRITY_FAIL") === -1) {} else { throw e; }
+  }
+})();
+</script>
+
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAyozNyV60CgZ_uTk-Ga70Kgdk2sXsOvyI",
+  authDomain: "indian-arcade-anx-studios.firebaseapp.com",
+  projectId: "indian-arcade-anx-studios",
+  storageBucket: "indian-arcade-anx-studios.firebasestorage.app",
+  messagingSenderId: "395555181351",
+  appId: "1:395555181351:web:080d0cdda1c5e854a6cf02"
+};
+const appConfig = { supportEmail: "support.anx.studios@gmail.com", upiId: "naitikxop@fam", proDays: 30 };
+const ADMIN_EMAILS = ["support.anx.studios@gmail.com", "naitikjaiswal476@gmail.com"];
+let app, auth, db;
+try { app = firebase.initializeApp(FIREBASE_CONFIG); auth = firebase.auth(); db = firebase.firestore(); } catch(e) { document.body.innerHTML = '<div style="padding:24px;font-family:sans-serif;"><h3>Startup Error</h3><p>'+e.message+'</p></div>'; }
+
+try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e){}
+try { db.enablePersistence({ synchronizeTabs: true }).catch(()=>{}); } catch(e){}
+
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF9933"/><stop offset="50%" stop-color="#FF6B35"/><stop offset="50%" stop-color="#1A1A2E"/><stop offset="100%" stop-color="#138808"/></linearGradient><linearGradient id="orange" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFB347"/><stop offset="100%" stop-color="#FF6B35"/></linearGradient><linearGradient id="green" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2ECC71"/><stop offset="100%" stop-color="#138808"/></linearGradient><linearGradient id="white" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#E8E0D5"/></linearGradient></defs><rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/><rect x="40" y="40" width="432" height="432" rx="96" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="3"/><g transform="translate(256 256)"><rect x="-112" y="-104" width="100" height="100" rx="22" fill="url(#orange)"/><rect x="12" y="-104" width="100" height="100" rx="22" fill="url(#white)"/><rect x="-50" y="-4" width="100" height="100" rx="22" fill="url(#green)"/><rect x="-112" y="96" width="100" height="100" rx="22" fill="url(#white)"/><rect x="12" y="96" width="100" height="100" rx="22" fill="url(#orange)"/><polygon points="-12,-50 32,-4 -12,42" fill="#FFFFFF"/></g><g fill="#fff" opacity="0.9"><circle cx="120" cy="110" r="6"/><circle cx="392" cy="126" r="5"/><circle cx="408" cy="390" r="6"/><circle cx="106" cy="394" r="5"/></g></svg>`;
+document.getElementById("splashLogo").innerHTML = LOGO_SVG;
+document.getElementById("authLogo").innerHTML = LOGO_SVG;
+document.getElementById("headerLogo").innerHTML = LOGO_SVG;
+let soundOn = true, audioCtx = null;
+function ensureAudio(){ if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+function beep(freq, dur, type="sine", vol=0.08){ if(!soundOn) return; ensureAudio(); if(!audioCtx) return; const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur); }
+const SFX = { tap(){ beep(520,0.06,"triangle",0.05); }, correct(){ beep(660,0.1); setTimeout(()=>beep(880,0.14),90); }, wrong(){ beep(200,0.16,"sawtooth",0.07); }, win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.16,"triangle",0.07),i*110)); }, lose(){ [330,262,196].forEach((f,i)=>setTimeout(()=>beep(f,0.2,"sawtooth",0.06),i*140)); } };
+function xpToNext(lv){ return lv * 50; }
+function totalXpForLevel(lv){ let t=0; for(let i=1;i<lv;i++) t += i*50; return t; }
+function levelFromXP(xp){ let lv=1; while(xp >= totalXpForLevel(lv+1)) lv++; return lv; }
+function xpIntoLevel(xp){ const lv = levelFromXP(xp); const base = totalXpForLevel(lv); return { lv, cur: xp - base, need: xpToNext(lv) }; }
+let currentUser = null, banUnsub = null;
+function isPro(u){ return !!(u && u.pro && Date.now() < (u.proUntil||0)); }
+function showBanScreen(reason){ document.getElementById("banReasonText").textContent = "Reason: " + (reason || "No reason provided"); document.getElementById("banScreen").classList.remove("hidden"); document.getElementById("mainApp").classList.add("hidden"); document.getElementById("authScreen").classList.add("hidden"); }
+function hideBanScreen(){ document.getElementById("banScreen").classList.add("hidden"); }
+document.getElementById("appealBtn").addEventListener("click", ()=>{ const u = currentUser || {}; const subject = encodeURIComponent("I got banned, I want to appeal"); const body = encodeURIComponent(`Hi ANX Studios,\n\nI have been banned from Indian Arcade and I want to appeal my ban.\n\nName: ${u.name || "Unknown"}\nEmail: ${u.email || "Unknown"}\nUID: ${u.uid || "Unknown"}\nBan Reason: ${u.banReason || "Not specified"}\n\nI did not do anything wrong. Please unban me.\n\nThanks!`); window.location.href = `mailto:${appConfig.supportEmail}?subject=${subject}&body=${body}`; });
+let modalResolve = null;
+function askUsername(title, sub){ return new Promise((resolve)=>{ const modal = document.getElementById("nameModal"); const input = document.getElementById("nameInput"); document.getElementById("nameModalTitle").textContent = title || "Choose your username"; document.getElementById("nameModalSub").textContent = sub || "Pick a unique name (3–15 characters)."; input.value = ""; modal.classList.remove("hidden"); setTimeout(()=> input.focus(), 100); modalResolve = resolve; const confirm = document.getElementById("nameConfirmBtn"); const cancel = document.getElementById("nameCancelBtn"); const done = (val)=>{ modal.classList.add("hidden"); confirm.onclick = null; cancel.onclick = null; input.onkeydown = null; const r = modalResolve; modalResolve = null; if(r) r(val); }; confirm.onclick = ()=> done(input.value.trim()); cancel.onclick = ()=> done(null); input.onkeydown = (e)=>{ if(e.key === "Enter") done(input.value.trim()); }; }); }
+function showScreen(name){ ["home","leaderboard","pro","settings","game","admin"].forEach(s=>{ const el = document.getElementById("screen-"+s); if(el) el.classList.toggle("hidden", s !== name); }); document.querySelectorAll(".nav-btn").forEach(b=> b.classList.toggle("active", b.dataset.nav === name)); if(name === "leaderboard") renderLeaderboard(); if(name === "pro") renderPro(); if(name === "settings") renderSettings(); if(name === "home") renderHome(); if(name === "admin") renderAdmin(); }
+function avatarHTML(u){ if(u && u.pic) return `<img src="${u.pic}" alt=""/>`; return (u && u.name ? u.name.charAt(0).toUpperCase() : "?"); }
+function avatarBgStyle(u){ if(u && u.pic) return `background-image:url('${u.pic}');background-size:cover;background-position:center;`; return `background:${u.color || "#FF6B35"};`; }
+function updateHeader(){ if(!currentUser) return; const hl = document.getElementById("headerLevel"); if(hl) hl.textContent = "Lv " + levelFromXP(currentUser.xp || 0); const btn = document.getElementById("profileBtn"); if(btn){ btn.innerHTML = avatarHTML(currentUser) + (isPro(currentUser) ? '<span style="position:absolute;bottom:-3px;right:-3px;background:#FFD93D;border-radius:999px;font-size:9px;padding:1px 3px;line-height:1.2;">⚡</span>' : ''); btn.style.cssText = avatarBgStyle(currentUser) + 'position:relative;overflow:visible;'; } }
+let pendingWrites = Promise.resolve();
+async function syncUser(partial){
+  if(!currentUser) return;
+  Object.assign(currentUser, partial);
+  pendingWrites = pendingWrites.then(async ()=>{
+    try{ await db.collection("users").doc(currentUser.uid).update(partial); }
+    catch(e){ console.error("syncUser err:", e); }
+  });
+  await pendingWrites;
+}
+async function addXP(amount){
+  if(!currentUser) return;
+  let gain = amount;
+  if(isPro(currentUser)) gain *= 2;
+  const before = levelFromXP(currentUser.xp || 0);
+  currentUser.xp = (currentUser.xp || 0) + gain;
+  try{
+    await db.collection("users").doc(currentUser.uid).update({
+      xp: firebase.firestore.FieldValue.increment(gain)
+    });
+  }catch(e){
+    console.error("addXP update err:", e);
+    try{
+      await db.collection("users").doc(currentUser.uid).set({
+        xp: firebase.firestore.FieldValue.increment(gain)
+      }, { merge: true });
+    }catch(e2){ console.error("addXP set err:", e2); toast("XP save failed — check rules"); }
+  }
+  const after = levelFromXP(currentUser.xp);
+  updateHeader();
+  renderHome();
+  toast("+" + gain + " XP");
+  if(after > before){ toast("🎉 Level Up! Lv " + after); SFX.win(); } else SFX.correct();
+}
+const GAMES = [ {id:"guess", emoji:"🇮🇳", name:"Guess India", desc:"Daily desi quiz — 3 options, 1 answer.", tag:"Daily"}, {id:"block", emoji:"🧱", name:"Block Blast", desc:"Fit blocks on 8x8 grid and clear rows.", tag:"Puzzle"}, {id:"ttt", emoji:"❌", name:"Tic Tac Toe", desc:"Beat the smart robot in 3x3.", tag:"VS Robot"}, {id:"watersort", emoji:"🧪", name:"Water Sort", desc:"Sort coloured water in tubes.", tag:"Puzzle"} ];
+function renderHome(){ if(!currentUser) return; const gt = document.getElementById("greetText"); const gs = document.getElementById("greetSub"); if(gt) gt.textContent = "Hey, " + currentUser.name + "!"; if(gs) gs.textContent = isPro(currentUser) ? "⚡ Pro member — 2x XP active" : "Pick a game and earn XP."; const {cur, need} = xpIntoLevel(currentUser.xp || 0); const bar = document.getElementById("xpBar"); const txt = document.getElementById("xpText"); if(bar) bar.style.width = Math.min(100, (cur/need)*100) + "%"; if(txt) txt.textContent = cur + " / " + need + " XP to next level"; const grid = document.getElementById("gameGrid"); if(!grid) return; grid.innerHTML = ""; GAMES.forEach(g=>{ const el = document.createElement("div"); el.className = "game-card"; el.innerHTML = `<div class="game-emoji">${g.emoji}</div><div class="game-name">${g.name}</div><div class="game-desc">${g.desc}</div><div class="game-tag">${g.tag}</div>`; el.addEventListener("click", ()=>{ SFX.tap(); openGame(g.id); }); grid.appendChild(el); }); }
+const GI_PUZZLES = [
+  {id:"taj", type:"PLACE", emoji:"🕌", clue:"A white marble mausoleum on the banks of the Yamuna in Agra.", hint:"Built by a Mughal emperor for his wife", answer:"Taj Mahal"},
+  {id:"gateway", type:"PLACE", emoji:"🏛️", clue:"India's largest arch monument, standing by the sea in Mumbai.", hint:"Built to commemorate a royal visit in 1911", answer:"Gateway of India"},
+  {id:"qutub", type:"PLACE", emoji:"🗼", clue:"A tall red sandstone minaret in Delhi, a UNESCO site.", hint:"Part of the Qutb complex", answer:"Qutub Minar"},
+  {id:"hawa", type:"PLACE", emoji:"🏰", clue:"An iconic pink palace in Jaipur with hundreds of small windows.", hint:"Also called the Palace of Winds", answer:"Hawa Mahal"},
+  {id:"shimla", type:"PLACE", emoji:"🏔️", clue:"A hill station in Himachal Pradesh, once the summer capital of British India.", hint:"Called the Queen of Hills", answer:"Shimla"},
+  {id:"redfort", type:"PLACE", emoji:"🛕", clue:"A massive red sandstone fort in Delhi where India's PM hoists the flag every Independence Day.", hint:"Shah Jahan built it", answer:"Red Fort"},
+  {id:"charminar", type:"PLACE", emoji:"🕍", clue:"A four-minaret monument in the old city of Hyderabad.", hint:"Built by Quli Qutb Shah", answer:"Charminar"},
+  {id:"goldentemple", type:"PLACE", emoji:"🛕", clue:"A golden gurdwara in Amritsar, surrounded by a sacred pool.", hint:"Sikh holy site", answer:"Golden Temple"},
+  {id:"indiagate", type:"PLACE", emoji:"🏛️", clue:"A war memorial arch in Delhi for soldiers of World War I.", hint:"Kartavya Path", answer:"India Gate"},
+  {id:"lotus", type:"PLACE", emoji:"🌸", clue:"A lotus-shaped Bahai house of worship in Delhi.", hint:"25 petals", answer:"Lotus Temple"},
+  {id:"mysorepalace", type:"PLACE", emoji:"🏯", clue:"An opulent palace in Karnataka lit by thousands of bulbs at night.", hint:"Wodeyar rulers", answer:"Mysore Palace"},
+  {id:"suntemple", type:"PLACE", emoji:"☀️", clue:"A stone chariot temple in Odisha shaped as a giant sun chariot.", hint:"Konark", answer:"Sun Temple"},
+  {id:"ajantacaves", type:"PLACE", emoji:"⛰️", clue:"Ancient Buddhist rock-cut caves in Maharashtra with murals.", hint:"Near Aurangabad", answer:"Ajanta Caves"},
+  {id:"ellora", type:"PLACE", emoji:"⛰️", clue:"Rock-cut caves in Maharashtra with a famous Kailasa temple.", hint:"34 caves", answer:"Ellora Caves"},
+  {id:"hampi", type:"PLACE", emoji:"🪨", clue:"Ruins of Vijayanagara empire in Karnataka, famous for stone chariot.", hint:"UNESCO site", answer:"Hampi"},
+  {id:"khajuraho", type:"PLACE", emoji:"🗿", clue:"A group of temples in Madhya Pradesh famous for carved sculptures.", hint:"Chandela dynasty", answer:"Khajuraho"},
+  {id:"sanchi", type:"PLACE", emoji:"🛕", clue:"A Buddhist stupa in Madhya Pradesh built by Ashoka.", hint:"Great Stupa", answer:"Sanchi"},
+  {id:"gwalior", type:"PLACE", emoji:"🏯", clue:"A hill fort in Madhya Pradesh famous for a blue-tile palace.", hint:"Rani Lakshmibai connection", answer:"Gwalior Fort"},
+  {id:"jaigarh", type:"PLACE", emoji:"🏰", clue:"A hill fort in Rajasthan with the world's largest cannon on wheels.", hint:"Near Amer", answer:"Jaigarh Fort"},
+  {id:"mehrangarh", type:"PLACE", emoji:"🏰", clue:"A massive fort overlooking Jodhpur, the Blue City.", hint:"Rao Jodha", answer:"Mehrangarh Fort"},
+  {id:"amberfort", type:"PLACE", emoji:"🏰", clue:"A fort in Jaipur famous for its mirror palace and elephant rides.", hint:"Amer", answer:"Amber Fort"},
+  {id:"jaisalmerfort", type:"PLACE", emoji:"🏜️", clue:"A living desert fort in Rajasthan made of yellow sandstone.", hint:"Golden city", answer:"Jaisalmer Fort"},
+  {id:"victoria", type:"PLACE", emoji:"🏛️", clue:"A white marble museum in Kolkata on the banks of the Hooghly.", hint:"Queen Victoria", answer:"Victoria Memorial"},
+  {id:"howrah", type:"PLACE", emoji:"🌉", clue:"A cantilever bridge over the Hooghly in Kolkata.", hint:"Rabindra Setu", answer:"Howrah Bridge"},
+  {id:"marine", type:"PLACE", emoji:"🌊", clue:"A 3.6 km promenade along the Arabian Sea in Mumbai.", hint:"Queen's Necklace", answer:"Marine Drive"},
+  {id:"dudhsagar", type:"PLACE", emoji:"💦", clue:"A four-tier waterfall in Goa.", hint:"Milk sea", answer:"Dudhsagar Falls"},
+  {id:"valleyofflowers", type:"PLACE", emoji:"🌼", clue:"A national park in Uttarakhand carpeted with alpine flowers.", hint:"UNESCO site", answer:"Valley of Flowers"},
+  {id:"sundarbans", type:"PLACE", emoji:"🐅", clue:"The world's largest mangrove forest in West Bengal.", hint:"Royal Bengal tiger", answer:"Sundarbans"},
+  {id:"kaziranga", type:"PLACE", emoji:"🦏", clue:"A national park in Assam famous for one-horned rhinos.", hint:"Brahmaputra floodplain", answer:"Kaziranga"},
+  {id:"diwali", type:"FESTIVAL", emoji:"🪔", clue:"The festival of lights, celebrated with diyas and sweets.", hint:"Falls in October or November", answer:"Diwali"},
+  {id:"holi", type:"FESTIVAL", emoji:"🎨", clue:"The festival of colours, where people throw coloured powder.", hint:"Welcomes spring in March", answer:"Holi"},
+  {id:"ganesh", type:"FESTIVAL", emoji:"🐘", clue:"A ten-day festival for Lord Ganesha, biggest in Maharashtra.", hint:"Celebrated in August or September", answer:"Ganesh Chaturthi"},
+  {id:"uttarayan", type:"FESTIVAL", emoji:"🪁", clue:"A kite festival celebrated in Gujarat in January.", hint:"Marks the sun's northward journey", answer:"Uttarayan"},
+  {id:"durga", type:"FESTIVAL", emoji:"🪔", clue:"A ten-day festival celebrating Goddess Durga, biggest in West Bengal.", hint:"Navratri", answer:"Durga Puja"},
+  {id:"navratri", type:"FESTIVAL", emoji:"💃", clue:"A nine-night festival of dance and fasting before Dussehra.", hint:"Garba", answer:"Navratri"},
+  {id:"eid", type:"FESTIVAL", emoji:"🌙", clue:"A festival ending Ramadan, celebrated with namaz and sewaiyan.", hint:"Moon sighting", answer:"Eid"},
+  {id:"onam", type:"FESTIVAL", emoji:"🌺", clue:"A harvest festival in Kerala with boat races and pookalam.", hint:"King Mahabali", answer:"Onam"},
+  {id:"pongal", type:"FESTIVAL", emoji:"🌾", clue:"A four-day harvest festival in Tamil Nadu.", hint:"Boiling rice", answer:"Pongal"},
+  {id:"baisakhi", type:"FESTIVAL", emoji:"🌾", clue:"A harvest festival in Punjab marking the Sikh new year.", hint:"April", answer:"Baisakhi"},
+  {id:"lohri", type:"FESTIVAL", emoji:"🔥", clue:"A bonfire festival in North India in January.", hint:"Punjab/Haryana", answer:"Lohri"},
+  {id:"raksha", type:"FESTIVAL", emoji:"🧵", clue:"A festival where sisters tie a thread on brothers' wrists.", hint:"Rakhi", answer:"Raksha Bandhan"},
+  {id:"janmashtami", type:"FESTIVAL", emoji:"🪈", clue:"A festival celebrating Lord Krishna's birth at midnight.", hint:"Dahi handi", answer:"Janmashtami"},
+  {id:"makar", type:"FESTIVAL", emoji:"☀️", clue:"A harvest festival celebrated as Magh Bihu in Assam and Pongal in the South.", hint:"January 14", answer:"Makar Sankranti"},
+  {id:"muharram", type:"FESTIVAL", emoji:"🌙", clue:"The first month of the Islamic calendar, observed with mourning processions.", hint:"Taziya", answer:"Muharram"},
+  {id:"mahashivratri", type:"FESTIVAL", emoji:"🔱", clue:"A night dedicated to Lord Shiva with fasting and jaagran.", hint:"February/March", answer:"Mahashivratri"},
+  {id:"gurunanak", type:"FESTIVAL", emoji:"📖", clue:"A Sikh festival remembering the birth of Guru Nanak.", hint:"Gurpurab", answer:"Guru Nanak Jayanti"},
+  {id:"vadapav", type:"DISH", emoji:"🥘", clue:"A Mumbai street food, eaten with pav.", hint:"A fried potato patty in a bun", answer:"Vada Pav"},
+  {id:"samosa", type:"DISH", emoji:"🥟", clue:"A fried triangular snack with potato filling.", hint:"Eaten with chutney at tea time", answer:"Samosa"},
+  {id:"hyderabadi", type:"DISH", emoji:"🍗", clue:"A famous biryani from a Telangana city.", hint:"Slow-cooked with dum", answer:"Hyderabadi Biryani"},
+  {id:"dosa", type:"DISH", emoji:"🥞", clue:"A crisp fermented crepe from South India, served with chutney.", hint:"Made from rice and lentil batter", answer:"Dosa"},
+  {id:"idli", type:"DISH", emoji:"⚪", clue:"A soft steamed rice cake from South India.", hint:"Breakfast item", answer:"Idli"},
+  {id:"pavbhaji", type:"DISH", emoji:"🥘", clue:"A spicy mashed vegetable curry served with buttered bread.", hint:"Mumbai street food", answer:"Pav Bhaji"},
+  {id:"chole", type:"DISH", emoji:"🥣", clue:"A Punjabi dish of chickpeas served with fried bread.", hint:"Bhature", answer:"Chole Bhature"},
+  {id:"butterchicken", type:"DISH", emoji:"🍛", clue:"A creamy tomato-based chicken curry popular worldwide.", hint:"Delhi restaurant origin", answer:"Butter Chicken"},
+  {id:"rasgulla", type:"DISH", emoji:"🍡", clue:"A spongy syrupy sweet from West Bengal.", hint:"Chhena", answer:"Rasgulla"},
+  {id:"gulabjamun", type:"DISH", emoji:"🍮", clue:"Deep-fried milk-solid balls soaked in sugar syrup.", hint:"Round brown sweet", answer:"Gulab Jamun"},
+  {id:"jalebi", type:"DISH", emoji:"🌀", clue:"A crispy spiral sweet soaked in sugar syrup.", hint:"Orange coils", answer:"Jalebi"},
+  {id:"laddoo", type:"DISH", emoji:"🟡", clue:"A round sweet made of gram flour, often offered in temples.", hint:"Motichoor", answer:"Laddoo"},
+  {id:"dhokla", type:"DISH", emoji:"🟨", clue:"A steamed savoury cake from Gujarat made from gram flour.", hint:"Spongy yellow", answer:"Dhokla"},
+  {id:"momos", type:"DISH", emoji:"🥟", clue:"Steamed dumplings popular in North-East India.", hint:"Often served with chutney", answer:"Momos"},
+  {id:"roganjosh", type:"DISH", emoji:"🍖", clue:"A lamb curry from Kashmir with a red colour.", hint:"Kashmiri dish", answer:"Rogan Josh"},
+  {id:"rajasthan", type:"STATE", emoji:"🌴", clue:"The largest state in India by area.", hint:"Known for deserts and palaces", answer:"Rajasthan"},
+  {id:"gujarat", type:"STATE", emoji:"🌊", clue:"The state with the longest coastline in India.", hint:"Known for its dry desert and lions", answer:"Gujarat"},
+  {id:"kerala", type:"STATE", emoji:"🌺", clue:"A southern state famous for its backwaters and spices.", hint:"Called God's Own Country", answer:"Kerala"},
+  {id:"up", type:"STATE", emoji:"🕌", clue:"India's most populous state.", hint:"Taj Mahal", answer:"Uttar Pradesh"},
+  {id:"maharashtra", type:"STATE", emoji:"🏙️", clue:"The state whose capital is Mumbai.", hint:"Home of Bollywood", answer:"Maharashtra"},
+  {id:"karnataka", type:"STATE", emoji:"☕", clue:"A southern state whose capital is Bengaluru.", hint:"Silicon Valley of India", answer:"Karnataka"},
+  {id:"tamilnadu", type:"STATE", emoji:"🏛️", clue:"A southern state famous for temples and Marina Beach.", hint:"Chennai", answer:"Tamil Nadu"},
+  {id:"wb", type:"STATE", emoji:"🐅", clue:"A state in eastern India whose capital is Kolkata.", hint:"Sundarbans", answer:"West Bengal"},
+  {id:"mp", type:"STATE", emoji:"🐯", clue:"The central state known as the heart of India.", hint:"Bhopal", answer:"Madhya Pradesh"},
+  {id:"bihar", type:"STATE", emoji:"📿", clue:"An eastern state whose capital is Patna.", hint:"Bodh Gaya", answer:"Bihar"},
+  {id:"punjab", type:"STATE", emoji:"🌾", clue:"A northern state known as the land of five rivers.", hint:"Amritsar", answer:"Punjab"},
+  {id:"haryana", type:"STATE", emoji:"🌾", clue:"A northern state whose capital is Chandigarh.", hint:"Kurukshetra", answer:"Haryana"},
+  {id:"himachal", type:"STATE", emoji:"🏔️", clue:"A northern state known as Dev Bhoomi.", hint:"Shimla", answer:"Himachal Pradesh"},
+  {id:"uttarakhand", type:"STATE", emoji:"🕉️", clue:"A northern state known as Devbhoomi, home to Kedarnath.", hint:"Dehradun", answer:"Uttarakhand"},
+  {id:"odisha", type:"STATE", emoji:"🛕", clue:"An eastern state famous for the Jagannath temple.", hint:"Puri", answer:"Odisha"},
+  {id:"assam", type:"STATE", emoji:"🍵", clue:"A northeastern state famous for tea gardens.", hint:"Guwahati", answer:"Assam"},
+  {id:"goa", type:"STATE", emoji:"🏖️", clue:"India's smallest state by area, famous for beaches.", hint:"Panaji", answer:"Goa"},
+  {id:"telangana", type:"STATE", emoji:"🏰", clue:"A southern state formed in 2014, capital Hyderabad.", hint:"Charminar", answer:"Telangana"},
+  {id:"andhra", type:"STATE", emoji:"🌶️", clue:"A southern state famous for spicy cuisine and Tirupati.", hint:"Amaravati", answer:"Andhra Pradesh"},
+  {id:"ganga", type:"RIVER", emoji:"🌊", clue:"India's longest river, sacred to Hindus.", hint:"Flows from Gangotri to Bay of Bengal", answer:"Ganga"},
+  {id:"brahmaputra", type:"RIVER", emoji:"🌊", clue:"A major river flowing through Assam from Tibet.", hint:"Red river", answer:"Brahmaputra"},
+  {id:"yamuna", type:"RIVER", emoji:"🌊", clue:"A tributary of the Ganga that flows past the Taj Mahal.", hint:"Delhi", answer:"Yamuna"},
+  {id:"godavari", type:"RIVER", emoji:"🌊", clue:"The second longest river in India, also called Dakshin Ganga.", hint:"Nasik", answer:"Godavari"},
+  {id:"narmada", type:"RIVER", emoji:"🌊", clue:"A westward-flowing river in central India, sacred to Hindus.", hint:"Amarkantak", answer:"Narmada"},
+  {id:"kaveri", type:"RIVER", emoji:"🌊", clue:"A southern river famous for its delta in Tamil Nadu.", hint:"Karnataka to Tamil Nadu", answer:"Kaveri"},
+  {id:"indus", type:"RIVER", emoji:"🌊", clue:"A river that gave India its name.", hint:"Flows through Pakistan", answer:"Indus"},
+  {id:"mahanadi", type:"RIVER", emoji:"🌊", clue:"A major river flowing through Odisha.", hint:"Hirakud dam", answer:"Mahanadi"},
+  {id:"sutlej", type:"RIVER", emoji:"🌊", clue:"A river in Punjab that feeds the Bhakra dam.", hint:"Five rivers", answer:"Sutlej"},
+  {id:"k2", type:"MOUNTAIN", emoji:"🏔️", clue:"The second highest mountain in the world, in Pakistan-occupied Kashmir.", hint:"Godwin-Austen", answer:"K2"},
+  {id:"kanchenjunga", type:"MOUNTAIN", emoji:"🏔️", clue:"The third highest mountain in the world, on the Sikkim-Nepal border.", hint:"Five treasures of snow", answer:"Kanchenjunga"},
+  {id:"everest", type:"MOUNTAIN", emoji:"🏔️", clue:"The highest mountain in the world.", hint:"Sagarmatha", answer:"Mount Everest"},
+  {id:"annapurna", type:"MOUNTAIN", emoji:"🏔️", clue:"A mountain in Nepal, the first 8000m peak climbed.", hint:"Nepal", answer:"Annapurna"},
+  {id:"nandadevi", type:"MOUNTAIN", emoji:"🏔️", clue:"A mountain in Uttarakhand, India's second highest peak.", hint:"Garhwal", answer:"Nanda Devi"},
+  {id:"guru", type:"PERSON", emoji:"🕉️", clue:"The founder of Sikhism.", hint:"1469–1539", answer:"Guru Nanak"},
+  {id:"ashoka", type:"PERSON", emoji:"🛕", clue:"The Mauryan emperor who spread Buddhism after Kalinga war.", hint:"Lion Capital", answer:"Ashoka"},
+  {id:"akbar", type:"PERSON", emoji:"👑", clue:"The Mughal emperor known for Din-i-Ilahi.", hint:"Fatehpur Sikri", answer:"Akbar"},
+  {id:"shivaji", type:"PERSON", emoji:"⚔️", clue:"The founder of the Maratha empire.", hint:"Raigad", answer:"Shivaji"},
+  {id:"gandhi", type:"PERSON", emoji:"🕊️", clue:"The leader of India's non-violent freedom movement.", hint:"Dandi March", answer:"Mahatma Gandhi"},
+  {id:"nehru", type:"PERSON", emoji:"🇮🇳", clue:"India's first Prime Minister.", hint:"Chacha Nehru", answer:"Jawaharlal Nehru"},
+  {id:"ambedkar", type:"PERSON", emoji:"📖", clue:"The chief architect of the Indian Constitution.", hint:"Dalit leader", answer:"B.R. Ambedkar"},
+  {id:"tagore", type:"PERSON", emoji:"✍️", clue:"The Bengali poet who wrote India's national anthem.", hint:"Nobel laureate", answer:"Rabindranath Tagore"},
+  {id:"bose", type:"PERSON", emoji:"⚔️", clue:"The leader of the Indian National Army.", hint:"Netaji", answer:"Subhas Chandra Bose"},
+  {id:"bhagat", type:"PERSON", emoji:"🔥", clue:"A young revolutionary hanged in 1931 with Rajguru and Sukhdev.", hint:"Shaheed", answer:"Bhagat Singh"},
+  {id:"rani", type:"PERSON", emoji:"⚔️", clue:"The queen of Jhansi who fought the British.", hint:"1857", answer:"Rani Lakshmibai"},
+  {id:"kabir", type:"PERSON", emoji:"🪶", clue:"A 15th-century mystic poet whose dohas are famous.", hint:"Bhakti movement", answer:"Kabir"},
+  {id:"tulsidas", type:"PERSON", emoji:"📖", clue:"The author of Ramcharitmanas.", hint:"Awadhi", answer:"Tulsidas"},
+  {id:"kalidas", type:"PERSON", emoji:"🎭", clue:"The ancient Sanskrit poet who wrote Abhijnanashakuntalam.", hint:"Shakuntala", answer:"Kalidasa"},
+  {id:"aryabhata", type:"PERSON", emoji:"🔢", clue:"The ancient Indian mathematician who gave the concept of zero.", hint:"5th century", answer:"Aryabhata"},
+  {id:"sachin", type:"SPORT", emoji:"🏏", clue:"The 'God of Cricket' with 100 international centuries.", hint:"Mumbai", answer:"Sachin Tendulkar"},
+  {id:"kohli", type:"SPORT", emoji:"🏏", clue:"The Indian cricket captain famous for chasing records.", hint:"King Kohli", answer:"Virat Kohli"},
+  {id:"dhoni", type:"SPORT", emoji:"🏏", clue:"The captain who won India the 2011 World Cup.", hint:"Captain Cool", answer:"MS Dhoni"},
+  {id:"kapil", type:"SPORT", emoji:"🏏", clue:"The captain of India's 1983 World Cup winning team.", hint:"Haryana", answer:"Kapil Dev"},
+  {id:"milkha", type:"SPORT", emoji:"🏃", clue:"The 'Flying Sikh' sprinter.", hint:"Track and field", answer:"Milkha Singh"},
+  {id:"sindhu", type:"SPORT", emoji:"🏸", clue:"An Indian badminton player who won Olympic silver in 2016.", hint:"Hyderabad", answer:"PV Sindhu"},
+  {id:"marykom", type:"SPORT", emoji:"🥊", clue:"A Manipuri boxer known as 'Magnificent Mary'.", hint:"Six-time world champion", answer:"Mary Kom"},
+  {id:"saina", type:"SPORT", emoji:"🏸", clue:"An Indian badminton player who won bronze at the 2012 Olympics.", hint:"Hyderabad", answer:"Saina Nehwal"},
+  {id:"dhyan", type:"SPORT", emoji:"🏑", clue:"The 'Wizard of Hockey' who won Olympic golds for India.", hint:"Major Dhyan Chand", answer:"Dhyan Chand"},
+  {id:"bhaichung", type:"SPORT", emoji:"⚽", clue:"A former Indian football captain from Sikkim.", hint:"Baichung Bhutia", answer:"Bhaichung Bhutia"},
+  {id:"neeraj", type:"SPORT", emoji:"🎯", clue:"The javelin thrower who won India's first Olympic gold in athletics.", hint:"Tokyo 2020", answer:"Neeraj Chopra"},
+  {id:"abhinav", type:"SPORT", emoji:"🎯", clue:"The shooter who won India's first individual Olympic gold.", hint:"Beijing 2008", answer:"Abhinav Bindra"},
+  {id:"sania", type:"SPORT", emoji:"🎾", clue:"An Indian tennis player who won doubles Grand Slams.", hint:"Hyderabad", answer:"Sania Mirza"},
+  {id:"cricket", type:"SPORT", emoji:"🏏", clue:"India's most popular sport.", hint:"Bat and ball", answer:"Cricket"},
+  {id:"hockey", type:"SPORT", emoji:"🏑", clue:"India's national sport, with 8 Olympic golds.", hint:"Dhyan Chand", answer:"Hockey"},
+  {id:"kabaddi", type:"SPORT", emoji:"🤼", clue:"A contact sport popular in India, played between two teams.", hint:"Pro Kabaddi", answer:"Kabaddi"},
+  {id:"kho", type:"SPORT", emoji:"🏃", clue:"A traditional Indian tag sport played between two teams.", hint:"Kho-Kho", answer:"Kho Kho"},
+  {id:"chess", type:"SPORT", emoji:"♟️", clue:"A board game with kings, queens, and pawns.", hint:"Originated in India as chaturanga", answer:"Chess"},
+  {id:"parliament", type:"PLACE", emoji:"🏛️", clue:"The new triangular building where India's lawmakers meet.", hint:"Sansad Bhavan", answer:"Parliament House"},
+  {id:"rashtrapati", type:"PLACE", emoji:"🏛️", clue:"The official residence of India's President.", hint:"Rashtrapati Bhavan", answer:"Rashtrapati Bhavan"},
+  {id:"supremecourt", type:"PLACE", emoji:"⚖️", clue:"The highest court of India, in New Delhi.", hint:"Supreme Court", answer:"Supreme Court of India"}
+];
+
+let giState = {};
+function buildOptions(p){
+  let pool = GI_PUZZLES.filter(x => x.type===p.type && x.answer!==p.answer);
+  if(pool.length < 2) pool = GI_PUZZLES.filter(x => x.answer!==p.answer);
+  const uniq = [];
+  const seenAns = new Set([p.answer]);
+  pool.sort(()=>Math.random()-0.5);
+  for(const x of pool){
+    if(!seenAns.has(x.answer)){ uniq.push(x); seenAns.add(x.answer); }
+    if(uniq.length >= 2) break;
+  }
+  return [p.answer, ...uniq.map(x=>x.answer)].sort(()=>Math.random()-0.5);
+}
+function pickUnseenPuzzle(){
+  const seen = new Set((currentUser && Array.isArray(currentUser.giSeen)) ? currentUser.giSeen : []);
+  let unseen = GI_PUZZLES.filter(p => !seen.has(p.id));
+  if(!unseen.length){
+    currentUser.giSeen = [];
+    unseen = GI_PUZZLES.slice();
+  }
+  return unseen[Math.floor(Math.random() * unseen.length)];
+}
+async function markGiSeen(id){
+  if(!currentUser) return;
+  if(!Array.isArray(currentUser.giSeen)) currentUser.giSeen = [];
+  if(!currentUser.giSeen.includes(id)) currentUser.giSeen.push(id);
+  const allIds = GI_PUZZLES.map(x=>x.id);
+  let seen = currentUser.giSeen.filter(x => allIds.includes(x));
+  if(seen.length >= allIds.length){
+    seen = [];
+    currentUser.giSeen = [];
+  } else {
+    currentUser.giSeen = seen;
+  }
+  try{
+    await db.collection("users").doc(currentUser.uid).update({ giSeen: currentUser.giSeen });
+  }catch(e){ console.error("giSeen err:", e); }
+}
+function openGuessIndia(){ giState = { puzzle: pickUnseenPuzzle(), answered:false }; giState.options = buildOptions(giState.puzzle); renderGuessIndia(); }
+function renderGuessIndia(){
+  const p = giState.puzzle;
+  const screen = document.getElementById("screen-game");
+  screen.innerHTML = `<div class="game-top" style="margin-bottom:12px;"><button class="back-btn" id="giBack">←</button><div class="game-title">🇮🇳 Guess India</div><div style="width:38px;"></div></div><div class="card"><div class="clue-box"><div class="clue-emoji">${p.emoji}</div><div class="clue-text">${p.clue}</div><div class="clue-hint">Hint: ${p.hint}</div></div><div id="giOptions" style="margin-top:14px;"></div></div>`;
+  document.getElementById("giBack").onclick = ()=>{ SFX.tap(); showScreen("home"); };
+  const opts = document.getElementById("giOptions");
+  giState.options.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "option-btn";
+    b.textContent = opt;
+    b.disabled = giState.answered;
+    if(giState.answered){
+      if(opt === p.answer) b.classList.add("correct");
+      else if(opt === giState.selected) b.classList.add("wrong");
+      else b.classList.add("dim");
+    }
+    b.onclick = async ()=>{
+      if(giState.answered) return;
+      giState.answered = true;
+      giState.selected = opt;
+      const ok = opt === p.answer;
+      renderGuessIndia();
+      markGiSeen(p.id);
+      if(ok) addXP(10);
+      else SFX.wrong();
+      setTimeout(()=> showOverlay(ok, ok ? "Correct!" : "Wrong!", ok ? p.answer : "Answer was: " + p.answer, ()=> openGuessIndia()), 300);
+    };
+    opts.appendChild(b);
+  });
+}
+
+/* ===== BLOCK BLAST ===== */
+let bbState = null;
+const BB_SHAPES = [
+  [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
+  [[1,1,1,1]], [[1],[1],[1],[1]],
+  [[1,1],[1,1]],
+  [[1,1,1],[1,1,1]], [[1,1],[1,1],[1,1]],
+  [[1,1,1],[1,0,0]], [[1,0,0],[1,1,1]], [[1,1,1],[0,0,1]], [[0,0,1],[1,1,1]],
+  [[1,0],[1,1]], [[0,1],[1,1]], [[1,1],[1,0]], [[1,1],[0,1]],
+  [[1,0],[1,0],[1,1]], [[0,1],[0,1],[1,1]],
+  [[1,1],[1,0],[1,0]], [[1,1],[0,1],[0,1]],
+  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]],
+  [[1],[1,1],[1]]
+];
+const BB_COLORS = ["#FF6B35","#2ECC71","#3B82F6","#FFD93D","#A855F7","#EC4899","#14B8A6"];
+function bbNewState(){ return { board: Array.from({length:8},()=>Array(8).fill(null)), pieces: [], selected: -1, score: 0, bestSpot: null }; }
+function bbRandomPiece(){
+  const shape = BB_SHAPES[Math.floor(Math.random()*BB_SHAPES.length)];
+  const color = BB_COLORS[Math.floor(Math.random()*BB_COLORS.length)];
+  return { shape, color, id: Math.random().toString(36).slice(2,8) };
+}
+function bbFillTray(){
+  bbState.pieces = bbState.pieces.filter(Boolean);
+  while(bbState.pieces.length < 3) bbState.pieces.push(bbRandomPiece());
+  bbState.selected = -1;
+  bbState.bestSpot = null;
+}
+function bbCanPlace(piece, r, c){
+  if(!piece) return false;
+  const shape = piece.shape;
+  for(let i=0;i<shape.length;i++){
+    for(let j=0;j<shape[i].length;j++){
+      if(!shape[i][j]) continue;
+      const rr = r+i, cc = c+j;
+      if(rr < 0 || rr >= 8 || cc < 0 || cc >= 8) return false;
+      if(bbState.board[rr][cc]) return false;
+    }
+  }
+  return true;
+}
+function bbAnyMoveFor(piece){
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++) if(bbCanPlace(piece,r,c)) return true;
+  return false;
+}
+function bbCheckGameOver(){
+  if(bbState.pieces.length === 0) return false;
+  return !bbState.pieces.some(p => p && bbAnyMoveFor(p));
+}
+function bbAnchorCenter(piece){
+  const rows = piece.shape.length, cols = piece.shape[0].length;
+  const cr = Math.floor((rows-1)/2), cc = Math.floor((cols-1)/2);
+  if(piece.shape[cr][cc]) return {r:cr, c:cc};
+  let best = null, bestDist = 1e9;
+  for(let i=0;i<rows;i++) for(let j=0;j<cols;j++){
+    if(piece.shape[i][j]){
+      const d = Math.abs(i-cr)+Math.abs(j-cc);
+      if(d < bestDist){ bestDist = d; best = {r:i,c:j}; }
+    }
+  }
+  return best || {r:0,c:0};
+}
+function bbFindBestSpot(piece){
+  if(!piece) return null;
+  let best = null, bestScore = -1e9;
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      if(!bbCanPlace(piece, r, c)) continue;
+      const temp = bbState.board.map(row=>row.slice());
+      let placed = 0;
+      piece.shape.forEach((row,i)=>row.forEach((v,j)=>{ if(v){ temp[r+i][c+j] = piece.color; placed++; } }));
+      let lines = 0;
+      for(let i=0;i<8;i++) if(temp[i].every(v=>v !== null)) lines++;
+      for(let j=0;j<8;j++){ let full = true; for(let i=0;i<8;i++) if(temp[i][j] === null){ full = false; break; } if(full) lines++; }
+      let score = lines * 1000;
+      score -= (Math.abs(r - 3.5) + Math.abs(c - 3.5)) * 2;
+      if(lines === 0){
+        for(let i=0;i<8;i++){
+          let empty = 0; for(let j=0;j<8;j++) if(temp[i][j] === null) empty++;
+          if(empty <= 2) score += 20 - empty * 5;
+        }
+        for(let j=0;j<8;j++){
+          let empty = 0; for(let i=0;i<8;i++) if(temp[i][j] === null) empty++;
+          if(empty <= 2) score += 20 - empty * 5;
+        }
+      }
+      score += placed * 0.1;
+      if(score > bestScore){ bestScore = score; best = {r, c}; }
+    }
+  }
+  return best;
+}
+function bbFindBestSnap(piece, r, c){
+  const anchor = bbAnchorCenter(piece);
+  const baseR = r - anchor.r, baseC = c - anchor.c;
+  if(bbCanPlace(piece, baseR, baseC)) return {r:baseR, c:baseC};
+  for(const rad of [1, 2]){
+    let best = null, bestDist = 1e9;
+    for(let dr=-rad; dr<=rad; dr++){
+      for(let dc=-rad; dc<=rad; dc++){
+        const rr = baseR+dr, cc = baseC+dc;
+        if(bbCanPlace(piece, rr, cc)){
+          const d = dr*dr + dc*dc;
+          if(d < bestDist){ bestDist = d; best = {r:rr, c:cc}; }
+        }
+      }
+    }
+    if(best) return best;
+  }
+  return null;
+}
+function bbPlace(pieceIdx, r, c){
+  const piece = bbState.pieces[pieceIdx];
+  if(!piece || !bbCanPlace(piece,r,c)) return false;
+  piece.shape.forEach((row,i)=>row.forEach((v,j)=>{ if(v) bbState.board[r+i][c+j] = piece.color; }));
+  const cellsPlaced = piece.shape.flat().filter(Boolean).length;
+  bbState.pieces[pieceIdx] = null;
+  const rowsToClear = [], colsToClear = [];
+  for(let i=0;i<8;i++){
+    let full = true;
+    for(let j=0;j<8;j++) if(bbState.board[i][j] === null){ full = false; break; }
+    if(full) rowsToClear.push(i);
+  }
+  for(let j=0;j<8;j++){
+    let full = true;
+    for(let i=0;i<8;i++) if(bbState.board[i][j] === null){ full = false; break; }
+    if(full) colsToClear.push(j);
+  }
+  const lines = rowsToClear.length + colsToClear.length;
+  let gained = cellsPlaced;
+  if(lines > 0){
+    gained += lines * 8 * 2 + (lines > 1 ? lines * 25 : 0);
+    rowsToClear.forEach(i=>{ bbState.board[i] = Array(8).fill(null); });
+    colsToClear.forEach(j=>{ for(let i=0;i<8;i++) bbState.board[i][j] = null; });
+  }
+  bbState.score += gained;
+  if(lines > 0) SFX.win(); else SFX.tap();
+  bbState.pieces = bbState.pieces.filter(Boolean);
+  if(bbState.pieces.length === 0) bbFillTray();
+  bbState.selected = -1;
+  bbState.bestSpot = null;
+  bbRender();
+  if(bbCheckGameOver()){
+    setTimeout(()=>{
+      showOverlay(bbState.score >= 200, "Game Over!", "Score: " + bbState.score, ()=> openBlockBlast());
+      addXP(Math.min(20, Math.max(4, Math.floor(bbState.score/50) + 4)));
+    }, 300);
+  }
+  return true;
+}
+function bbRender(){
+  const screen = document.getElementById("screen-game");
+  const maxScore = bbState ? bbState.score : 0;
+  screen.innerHTML = `<div class="game-top" style="margin-bottom:12px;"><button class="back-btn" id="bbBack">←</button><div class="game-title">🧱 Block Blast</div><div style="width:38px;"></div></div><div class="card"><div class="bb-score"><span>🏆 Score: <span id="bbScoreVal">${maxScore}</span></span><button class="btn outline" id="bbRestart" style="padding:6px 12px;font-size:0.78rem;">↻ Restart</button></div><div class="bb-board" id="bbBoard"></div><div class="bb-tray" id="bbTray"></div></div>`;
+  document.getElementById("bbBack").onclick = ()=>{ SFX.tap(); showScreen("home"); };
+  document.getElementById("bbRestart").onclick = ()=>{ SFX.tap(); openBlockBlast(); };
+  const boardEl = document.getElementById("bbBoard");
+  for(let i=0;i<8;i++){
+    for(let j=0;j<8;j++){
+      const cell = document.createElement("div");
+      cell.className = "bb-cell" + (bbState.board[i][j] ? " filled" : "");
+      if(bbState.board[i][j]) cell.style.background = bbState.board[i][j];
+      cell.dataset.r = i; cell.dataset.c = j;
+      boardEl.appendChild(cell);
+    }
+  }
+  if(bbState.selected >= 0 && bbState.pieces[bbState.selected]){
+    const piece = bbState.pieces[bbState.selected];
+    const best = bbState.bestSpot || bbFindBestSpot(piece);
+    if(best){
+      const shape = piece.shape;
+      for(let i=0;i<shape.length;i++){
+        for(let j=0;j<shape[i].length;j++){
+          if(!shape[i][j]) continue;
+          const rr = best.r + i, cc = best.c + j;
+          const cell = boardEl.querySelector(`.bb-cell[data-r="${rr}"][data-c="${cc}"]`);
+          if(cell) cell.classList.add("ghost-best");
+        }
+      }
+    }
+  }
+  const trayEl = document.getElementById("bbTray");
+  bbState.pieces.forEach((piece, idx)=>{
+    if(!piece){ return; }
+    const dead = !bbAnyMoveFor(piece);
+    const wrap = document.createElement("div");
+    wrap.className = "bb-piece" + (bbState.selected === idx ? " selected" : "") + (dead ? " dead" : "");
+    wrap.style.gridTemplateColumns = `repeat(${piece.shape[0].length}, 15px)`;
+    piece.shape.forEach(row=>row.forEach(v=>{
+      const c = document.createElement("div");
+      c.className = "bb-pcell" + (v ? " on" : "");
+      if(v) c.style.background = piece.color;
+      wrap.appendChild(c);
+    }));
+    wrap.onclick = ()=>{
+      if(dead) return;
+      SFX.tap();
+      if(bbState.selected === idx){
+        bbState.selected = -1; bbState.bestSpot = null;
+      } else {
+        bbState.selected = idx;
+        bbState.bestSpot = bbFindBestSpot(piece);
+      }
+      bbRender();
+    };
+    trayEl.appendChild(wrap);
+  });
+  boardEl.querySelectorAll(".bb-cell").forEach(cell=>{
+    cell.onclick = ()=>{
+      if(bbState.selected < 0) return;
+      const r = parseInt(cell.dataset.r, 10), c = parseInt(cell.dataset.c, 10);
+      const piece = bbState.pieces[bbState.selected];
+      if(!piece) return;
+      const snap = bbFindBestSnap(piece, r, c);
+      if(!snap){
+        SFX.wrong(); toast("Can't place there — try another cell");
+        return;
+      }
+      bbPlace(bbState.selected, snap.r, snap.c);
+    };
+  });
+}
+function openBlockBlast(){ bbState = bbNewState(); bbFillTray(); bbRender(); }
+
+/* ===== TIC TAC TOE ===== */
+let tttState = { score:{p:0,r:0} }, tttRound = 0;
+function openTTT(){
+  tttRound++;
+  const playerFirst = (tttRound % 2 === 1);
+  tttState = { board:Array(9).fill(""), over:false, score: tttState.score || {p:0,r:0}, playerFirst };
+  renderTTT();
+  if(!playerFirst){ setTimeout(()=>{ robotTTTMove(); }, 400); }
+}
+function renderTTT(){
+  const screen = document.getElementById("screen-game");
+  screen.innerHTML = `<div class="game-top" style="margin-bottom:12px;"><button class="back-btn" id="tttBack">←</button><div class="game-title">❌ Tic Tac Toe</div><div style="width:38px;"></div></div><div class="card"><div class="ttt-score" style="margin-bottom:14px;"><span>You ${tttState.score.p}</span><span class="vs">VS</span><span>Robot ${tttState.score.r}</span></div><div style="text-align:center;font-size:0.78rem;color:var(--muted);margin-bottom:10px;">${tttState.playerFirst ? "🎯 Your turn first" : "🤖 Robot goes first this round"}</div><div class="ttt-grid" id="tttGrid"></div></div>`;
+  document.getElementById("tttBack").onclick = ()=>{ SFX.tap(); showScreen("home"); };
+  const grid = document.getElementById("tttGrid");
+  tttState.board.forEach((v, i)=>{
+    const b = document.createElement("button");
+    b.className = "ttt-cell";
+    if(v === "X") b.classList.add("x");
+    if(v === "O") b.classList.add("o");
+    b.textContent = v;
+    b.disabled = tttState.over || v !== "";
+    b.onclick = ()=> onTTTClick(i);
+    grid.appendChild(b);
+  });
+}
+function onTTTClick(i){
+  if(tttState.over || tttState.board[i]) return;
+  tttState.board[i] = "X";
+  SFX.tap();
+  let res = checkTTT(tttState.board);
+  if(res){ endTTT(res); return; }
+  renderTTT();
+  setTimeout(()=> robotTTTMove(), 350);
+}
+function robotTTTMove(){
+  if(tttState.over) return;
+  const move = bestTTTMove(tttState.board);
+  if(move !== -1) tttState.board[move] = "O";
+  let r = checkTTT(tttState.board);
+  if(r){ endTTT(r); return; }
+  renderTTT();
+}
+function checkTTT(b){
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const [a,c,d] of lines){ if(b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; }
+  if(b.every(v=>v)) return "draw";
+  return null;
+}
+function bestTTTMove(b){
+  const empty = b.map((v,i)=>v===""?i:-1).filter(i=>i!==-1);
+  if(!empty.length) return -1;
+  if(Math.random() < 0.25) return empty[Math.floor(Math.random()*empty.length)];
+  for(const i of empty){ const c = b.slice(); c[i]="O"; if(checkTTT(c)==="O") return i; }
+  for(const i of empty){ const c = b.slice(); c[i]="X"; if(checkTTT(c)==="X") return i; }
+  if(b[4] === "") return 4;
+  const corners = [0,2,6,8].filter(i=>b[i]==="");
+  if(corners.length) return corners[Math.floor(Math.random()*corners.length)];
+  return empty[Math.floor(Math.random()*empty.length)];
+}
+async function endTTT(res){
+  tttState.over = true;
+  renderTTT();
+  if(res === "X"){
+    tttState.score.p++;
+    addXP(15);
+    showOverlay(true, "You Win!", "You beat the robot!", ()=> openTTT());
+  } else if(res === "O"){
+    tttState.score.r++;
+    SFX.lose();
+    showOverlay(false, "Robot Wins!", "Try again!", ()=> openTTT());
+  } else {
+    addXP(4);
+    SFX.tap();
+    showOverlay(true, "Draw!", "Well played!", ()=> openTTT());
+  }
+}
+
+/* ===== WATER SORT ===== */
+let wsState = {};
+const WS_COLORS = ["#FF6B35","#2ECC71","#3B82F6","#FFD93D","#A855F7"];
+function genWaterSort(level){
+  const numColors = Math.min(5, 2 + Math.ceil(level/3));
+  const colors = WS_COLORS.slice(0, numColors);
+  let pool = [];
+  colors.forEach(c=>{ for(let i=0;i<4;i++) pool.push(c); });
+  pool.sort(()=>Math.random()-0.5);
+  const tubes = [];
+  for(let i=0;i<numColors;i++){ tubes.push(pool.slice(i*4, i*4+4)); }
+  tubes.push([]);
+  tubes.push([]);
+  return tubes;
+}
+function openWaterSort(){
+  const lv = levelFromXP(currentUser.xp || 0);
+  wsState = { tubes: genWaterSort(lv), selected: null, history: [] };
+  renderWaterSort();
+}
+function renderWaterSort(){
+  const screen = document.getElementById("screen-game");
+  screen.innerHTML = `<div class="game-top" style="margin-bottom:12px;"><button class="back-btn" id="wsBack">←</button><div class="game-title">🧪 Water Sort</div><div style="width:38px;"></div></div><div class="card"><div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Tap a tube to pick the top colour, then tap another to pour. Only matching colours combine.</div><div class="ws-wrap" id="wsWrap"></div><div style="display:flex;gap:10px;margin-top:14px;"><button class="btn outline" id="wsUndo" style="flex:1;padding:10px;font-size:0.85rem;">↩ Undo</button><button class="btn outline" id="wsReset" style="flex:1;padding:10px;font-size:0.85rem;">↻ Reset</button></div></div>`;
+  document.getElementById("wsBack").onclick = ()=>{ SFX.tap(); showScreen("home"); };
+  document.getElementById("wsUndo").onclick = ()=>{ if(!wsState.history.length) return; wsState.tubes = wsState.history.pop(); wsState.selected = null; SFX.tap(); renderWaterSort(); };
+  document.getElementById("wsReset").onclick = ()=>{ SFX.tap(); openWaterSort(); };
+  const wrap = document.getElementById("wsWrap");
+  wsState.tubes.forEach((tube, ti)=>{
+    const el = document.createElement("div");
+    el.className = "ws-tube" + (wsState.selected === ti ? " selected" : "");
+    tube.forEach(color=>{
+      const layer = document.createElement("div");
+      layer.className = "ws-layer";
+      layer.style.background = color;
+      el.appendChild(layer);
+    });
+    el.onclick = ()=> onWaterClick(ti);
+    wrap.appendChild(el);
+  });
+}
+async function onWaterClick(ti){
+  const tubes = wsState.tubes;
+  if(wsState.selected === null){
+    if(tubes[ti].length === 0) return;
+    wsState.selected = ti;
+    SFX.tap();
+    renderWaterSort();
+    return;
+  }
+  if(wsState.selected === ti){
+    wsState.selected = null;
+    renderWaterSort();
+    return;
+  }
+  const from = wsState.selected, to = ti;
+  const src = tubes[from], dst = tubes[to];
+  if(dst.length >= 4 || src.length === 0){ wsState.selected = null; renderWaterSort(); return; }
+  const color = src[src.length - 1];
+  if(dst.length && dst[dst.length-1] !== color){ wsState.selected = null; renderWaterSort(); return; }
+  wsState.history.push(tubes.map(t=>t.slice()));
+  while(src.length && src[src.length-1] === color && dst.length < 4){ dst.push(src.pop()); }
+  wsState.selected = null;
+  SFX.tap();
+  if(checkWaterWin(tubes)){
+    renderWaterSort();
+    addXP(12);
+    showOverlay(true, "Sorted!", "All tubes sorted!", ()=> openWaterSort());
+    return;
+  }
+  renderWaterSort();
+}
+function checkWaterWin(tubes){
+  return tubes.every(t => t.length === 0 || (t.length === 4 && t.every(c => c === t[0])));
+}
+
+function openGame(id){ showScreen("game"); if(id === "guess") openGuessIndia(); else if(id === "block") openBlockBlast(); else if(id === "ttt") openTTT(); else if(id === "watersort") openWaterSort(); }
+function showOverlay(win, title, sub, onAgain){ const ov = document.getElementById("overlay"); document.getElementById("ovEmoji").textContent = win ? "🏆" : "😅"; document.getElementById("ovTitle").textContent = title; document.getElementById("ovSub").textContent = sub; ov.classList.remove("hidden"); if(win) SFX.win(); else SFX.lose(); const primary = document.getElementById("ovPrimary"); primary.textContent = win ? "Play Again" : "Try Again"; primary.onclick = ()=>{ ov.classList.add("hidden"); if(onAgain) onAgain(); }; document.getElementById("ovHome").onclick = ()=>{ ov.classList.add("hidden"); showScreen("home"); }; }
+async function renderLeaderboard(){ const list = document.getElementById("lbList"); if(!list) return; list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Loading leaderboard...</div>`; try{ const snap = await db.collection("users").orderBy("xp","desc").limit(10).get(); const users = []; snap.forEach(d=> users.push({ uid:d.id, ...d.data() })); list.innerHTML = ""; if(!users.length){ list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No players yet. Play a game!</div>`; return; } users.forEach((u, i)=>{ const medal = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1); const row = document.createElement("div"); row.className = "lb-row" + (currentUser && u.uid === currentUser.uid ? " me" : ""); row.innerHTML = `<div class="lb-rank">${medal}</div><div class="lb-avatar" style="${avatarBgStyle(u)}">${avatarHTML(u)}</div><div class="lb-name">${u.name || "Player"} ${isPro(u) ? '<span class="pro-badge">⚡PRO</span>' : ''}</div><div class="lb-meta">Lv ${levelFromXP(u.xp||0)} · ${u.xp||0} XP</div>`; list.appendChild(row); }); }catch(e){ console.error("leaderboard err:", e); list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Couldn't load leaderboard.</div>`; } }
+function renderPro(){ if(!currentUser) return; const active = isPro(currentUser); const st = document.getElementById("proStatusText"); if(st) st.textContent = active ? "Active — expires " + new Date(currentUser.proUntil).toLocaleDateString() : "Not active"; const btn = document.getElementById("buyProBtn"); if(btn){ btn.textContent = active ? "Pro Active ✓" : "I Paid — Send Verification Email"; btn.disabled = active; } const note = document.getElementById("proPendingNote"); if(note) note.classList.toggle("hidden", active); const upiEl = document.getElementById("upiIdText"); if(upiEl) upiEl.textContent = appConfig.upiId; }
+document.getElementById("upiIdText")?.addEventListener("click", ()=>{ navigator.clipboard.writeText(appConfig.upiId).then(()=> toast("UPI ID copied ✓")).catch(()=> toast("UPI ID: " + appConfig.upiId)); });
+document.getElementById("buyProBtn")?.addEventListener("click", async ()=>{ if(!currentUser) return; if(isPro(currentUser)) return; try{ await db.collection("proRequests").add({ uid: currentUser.uid, email: currentUser.email, name: currentUser.name, amount: 20, status: "pending", createdAt: firebase.firestore.FieldValue.serverTimestamp() }); }catch(e){ console.error("proRequest err:", e); toast("Couldn't save request — check connection"); return; } const subject = encodeURIComponent("I paid ₹20 for Pro"); const body = encodeURIComponent(`Hi ANX Studios,\n\nI have paid ₹20 for Indian Arcade Pro.\n\nName: ${currentUser.name}\nEmail: ${currentUser.email}\nUID: ${currentUser.uid}\nUPI paid to: ${appConfig.upiId}\n\nPlease verify and activate my Pro subscription.\n\nThanks!`); window.location.href = `mailto:${appConfig.supportEmail}?subject=${subject}&body=${body}`; setTimeout(()=>{ const note = document.getElementById("proPendingNote"); if(note) note.classList.remove("hidden"); toast("Email app opening..."); }, 500); });
+async function renderAdmin(){ const list = document.getElementById("adminList"); if(!list) return; const isAdmin = currentUser && ADMIN_EMAILS.includes((currentUser.email || "").toLowerCase()); if(!isAdmin){ list.innerHTML = `<div class="card" style="text-align:center;color:var(--danger);">Access denied.</div>`; return; } list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Loading pending requests...</div>`; try{ const snap = await db.collection("proRequests").where("status","==","pending").get(); const reqs = []; snap.forEach(d=>{ reqs.push({ id:d.id, ...d.data() }); }); list.innerHTML = ""; if(!reqs.length){ list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No pending requests.</div>`; return; } reqs.forEach(r=>{ const card = document.createElement("div"); card.className = "card"; card.style.marginBottom = "10px"; card.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">${r.name || "Unknown"}</div><div style="font-size:0.78rem;color:var(--muted);margin-bottom:2px;">${r.email}</div><div style="font-size:0.72rem;color:var(--muted);margin-bottom:10px;">UID: ${r.uid}</div><div style="display:flex;gap:8px;"><button class="btn green" data-approve="${r.id}" data-uid="${r.uid}" style="flex:1;padding:10px;font-size:0.82rem;">✓ Approve ${appConfig.proDays||30} days</button><button class="btn danger" data-delete="${r.id}" style="flex:1;padding:10px;font-size:0.82rem;">✗ Delete</button></div>`; list.appendChild(card); }); list.querySelectorAll("[data-approve]").forEach(btn=>{ btn.addEventListener("click", async ()=>{ const reqId = btn.dataset.approve; const uid = btn.dataset.uid; const days = appConfig.proDays || 30; try{ const uSnap = await db.collection("users").doc(uid).get(); const curUntil = uSnap.exists ? (uSnap.data().proUntil || 0) : 0; const until = Math.max(Date.now(), curUntil) + days*24*60*60*1000; await db.collection("users").doc(uid).update({ pro: true, proUntil: until }); await db.collection("proRequests").doc(reqId).update({ status: "approved", approvedAt: firebase.firestore.FieldValue.serverTimestamp() }); toast("Pro activated ✓"); renderAdmin(); }catch(e){ console.error(e); toast("Approve failed"); } }); }); list.querySelectorAll("[data-delete]").forEach(btn=>{ btn.addEventListener("click", async ()=>{ try{ await db.collection("proRequests").doc(btn.dataset.delete).delete(); toast("Request deleted"); renderAdmin(); }catch(e){ console.error(e); toast("Delete failed"); } }); }); }catch(e){ console.error("admin err:", e); list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Couldn't load requests.</div>`; } }
+function renderSettings(){ if(!currentUser) return; const sn = document.getElementById("settingsName"); if(sn) sn.innerHTML = (currentUser.name || "Player") + (isPro(currentUser) ? ' <span class="pro-badge">⚡PRO</span>' : ''); const sl = document.getElementById("settingsLevel"); if(sl) sl.textContent = "Level " + levelFromXP(currentUser.xp || 0); const av = document.getElementById("settingsAvatar"); if(av){ av.innerHTML = avatarHTML(currentUser); av.style.cssText = avatarBgStyle(currentUser) + "width:54px;height:54px;font-size:1.2rem;"; } const sb = document.getElementById("soundBtn"); if(sb) sb.textContent = soundOn ? "ON" : "OFF"; const picSub = document.getElementById("picSub"); if(picSub) picSub.textContent = isPro(currentUser) ? "Choose from gallery (Pro)" : "Pro feature — upgrade to unlock"; const adminRow = document.getElementById("adminRow"); const isAdmin = ADMIN_EMAILS.includes((currentUser.email || "").toLowerCase()); if(adminRow) adminRow.classList.toggle("hidden", !isAdmin); const supEl = document.getElementById("supportEmailText"); if(supEl) supEl.textContent = appConfig.supportEmail; }
+document.getElementById("soundBtn")?.addEventListener("click", ()=>{ soundOn = !soundOn; renderSettings(); SFX.tap(); });
+document.getElementById("supportBtn")?.addEventListener("click", ()=>{ window.location.href = "mailto:" + appConfig.supportEmail; });
+document.getElementById("adminBtn")?.addEventListener("click", ()=>{ SFX.tap(); showScreen("admin"); });
+document.getElementById("adminBack")?.addEventListener("click", ()=>{ SFX.tap(); showScreen("settings"); });
+document.getElementById("logoutBtn")?.addEventListener("click", async ()=>{ if(banUnsub){ banUnsub(); banUnsub = null; } await auth.signOut(); currentUser = null; document.getElementById("mainApp").classList.add("hidden"); document.getElementById("authScreen").classList.remove("hidden"); toast("Logged out"); });
+const PROFILE_COLORS = ["#FF6B35","#FF9933","#138808","#2ECC71","#2563EB","#7C3AED","#DB2777","#DC2626","#0891B2","#4F46E5","#16A34A","#EA580C"];
+document.getElementById("changeColorBtn")?.addEventListener("click", async ()=>{ if(!currentUser) return; const curIdx = PROFILE_COLORS.indexOf(currentUser.color); const next = PROFILE_COLORS[(curIdx + 1) % PROFILE_COLORS.length]; await syncUser({ color: next }); updateHeader(); renderSettings(); toast("Profile colour changed ✓"); });
+document.getElementById("changePicBtn")?.addEventListener("click", ()=>{ if(!currentUser) return; if(!isPro(currentUser)){ toast("Pro feature — upgrade to change profile picture"); return; } document.getElementById("picInput").click(); });
+document.getElementById("picInput")?.addEventListener("change", e=>{ const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = ev=>{ if(!currentUser || !isPro(currentUser)) return; const img = new Image(); img.onload = async ()=>{ const canvas = document.createElement("canvas"); const max = 200; let w = img.width, h = img.height; if(w > h){ h = h * max / w; w = max; } else { w = w * max / h; h = max; } canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h); const dataUrl = canvas.toDataURL("image/jpeg", 0.7); await syncUser({ pic: dataUrl }); updateHeader(); renderSettings(); toast("Profile picture updated ✓"); }; img.src = ev.target.result; }; reader.readAsDataURL(file); });
+document.getElementById("changeNameBtn")?.addEventListener("click", async ()=>{ if(!currentUser) return; const newName = await askUsername("Change your username", "Pick a unique name (3–15 characters)."); if(!newName) return; const clean = newName.trim(); if(clean.length < 3 || clean.length > 15){ toast("Name must be 3-15 characters"); return; } const key = clean.toLowerCase(); try{ const unameRef = db.collection("usernames").doc(key); const snap = await unameRef.get(); if(snap.exists && snap.data().uid !== currentUser.uid){ toast("That name is already taken"); return; } const oldName = currentUser.name; await unameRef.set({ uid: currentUser.uid }); await syncUser({ name: clean }); if(oldName && oldName.toLowerCase() !== key){ try{ await db.collection("usernames").doc(oldName.toLowerCase()).delete(); }catch(e){} } updateHeader(); renderSettings(); toast("Name changed ✓"); }catch(e){ console.error(e); toast("Couldn't change name"); } });
+let pendingCred = null;
+document.getElementById("eyeCreate")?.addEventListener("click", ()=>{ const inp = document.getElementById("createPass"); inp.type = inp.type === "password" ? "text" : "password"; document.getElementById("eyeCreate").textContent = inp.type === "password" ? "👁" : "🙈"; });
+document.getElementById("eyeLogin")?.addEventListener("click", ()=>{ const inp = document.getElementById("loginPass"); inp.type = inp.type === "password" ? "text" : "password"; document.getElementById("eyeLogin").textContent = inp.type === "password" ? "👁" : "🙈"; });
+document.getElementById("createBtn")?.addEventListener("click", async ()=>{ const email = document.getElementById("createEmail").value.trim().toLowerCase(); const pass = document.getElementById("createPass").value; if(!email || !email.includes("@")){ toast("Please enter a valid email"); return; } if(pass.length < 6){ toast("Password must be at least 6 characters"); return; } try{ window.__justCreated = true; const cred = await auth.createUserWithEmailAndPassword(email, pass); await cred.user.sendEmailVerification(); pendingCred = cred.user; document.getElementById("verifyBox").classList.remove("hidden"); document.getElementById("verifiedBtn").classList.remove("hidden"); toast("Verification email sent — check your inbox"); }catch(e){ console.error(e); if(e.code === "auth/email-already-in-use") toast("Email already registered — use Existing tab"); else if(e.code === "auth/invalid-email") toast("Invalid email"); else toast("Sign-up failed: " + (e.message || e.code)); } });
+document.getElementById("resendBtn")?.addEventListener("click", async ()=>{ if(!pendingCred){ toast("Tap Create Account first"); return; } try{ await pendingCred.sendEmailVerification(); toast("Verification email resent"); }catch(e){ toast("Couldn't resend"); } });
+document.getElementById("verifiedBtn")?.addEventListener("click", async ()=>{
+  if(!pendingCred){ toast("Create an account first"); return; }
+  try{
+    await pendingCred.reload();
+    if(!pendingCred.emailVerified){ toast("Email not verified yet — check inbox"); return; }
+    const uid = pendingCred.uid, email = pendingCred.email;
+    const name = await askUsername("Choose your username", "Pick a unique name (3–15 characters). This will appear on the leaderboard.");
+    if(!name){ await auth.signOut(); return; }
+    const clean = name.trim();
+    if(clean.length < 3 || clean.length > 15){ toast("Name must be 3-15 characters"); return; }
+    const key = clean.toLowerCase();
+    const unameRef = db.collection("usernames").doc(key);
+    const unameSnap = await unameRef.get();
+    if(unameSnap.exists && unameSnap.data().uid !== uid){ toast("That name is already taken — try another"); return; }
+    await db.collection("users").doc(uid).set({
+      uid: uid, name: clean, email: email,
+      xp: 0, pro: false, proUntil: 0, pic: null,
+      color: "#FF6B35", profileComplete: true,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    await unameRef.set({ uid: uid });
+    const doneUser = pendingCred; pendingCred = null; window.__justCreated = false;
+    toast("Welcome to Indian Arcade, " + clean + "!");
+    await handleAuthChange(doneUser);
+  }catch(e){ console.error(e); toast("Couldn't finish setup"); }
+});
+
+document.getElementById("loginBtn")?.addEventListener("click", async ()=>{
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("loginPass").value;
+  if(!email || !pass){ toast("Enter email and password"); return; }
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true; btn.textContent = "Logging in...";
+  try{
+    window.__justCreated = false; const cred = await auth.signInWithEmailAndPassword(email, pass);
+    if(cred && cred.user){
+      try{ await cred.user.reload(); }catch(e){}
+    }
+  }catch(e){
+    console.error("Login err:", e.code, e.message);
+    const map = {
+      "auth/wrong-password": "Wrong password",
+      "auth/user-not-found": "Account not found",
+      "auth/invalid-credential": "Invalid email or password",
+      "auth/invalid-login-credentials": "Invalid email or password",
+      "auth/too-many-requests": "Too many attempts — wait or reset password",
+      "auth/network-request-failed": "Network error — check internet",
+      "auth/user-disabled": "Account disabled",
+      "auth/invalid-email": "Invalid email format",
+      "auth/internal-error": "Server error — check internet & try again"
+    };
+    toast(map[e.code] || ("Login failed: " + (e.code || e.message)));
+  }finally{
+    if(!document.getElementById("authScreen").classList.contains("hidden")){
+      btn.disabled = false;
+      btn.textContent = "Login";
+    }
+  }
+});
+
+document.getElementById("resendFromLogin")?.addEventListener("click", async ()=>{
+  if(!pendingCred){ toast("Login pehle karo"); return; }
+  try{ await pendingCred.sendEmailVerification(); toast("Verification email resent — inbox check karo"); }
+  catch(e){ toast("Couldn't resend"); }
+});
+
+document.getElementById("forgotPassBtn")?.addEventListener("click", async ()=>{
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  if(!email || !email.includes("@")){ toast("Enter your email above first"); return; }
+  try{
+    await auth.sendPasswordResetEmail(email);
+    toast("✅ Password reset email sent to " + email);
+  }catch(e){
+    console.error(e);
+    if(e.code === "auth/user-not-found") toast("No account with this email");
+    else if(e.code === "auth/invalid-email") toast("Invalid email");
+    else if(e.code === "auth/too-many-requests") toast("Too many requests — try later");
+    else toast("Couldn't send reset email");
+  }
+});
+
+document.querySelectorAll(".auth-tab").forEach(tab=>{ tab.addEventListener("click", ()=>{ document.querySelectorAll(".auth-tab").forEach(t=>t.classList.remove("active")); tab.classList.add("active"); const which = tab.dataset.authtab; document.getElementById("createForm").classList.toggle("hidden", which !== "create"); document.getElementById("existingForm").classList.toggle("hidden", which !== "existing"); }); });
+document.querySelectorAll(".nav-btn").forEach(b=>{ b.addEventListener("click", ()=>{ SFX.tap(); showScreen(b.dataset.nav); }); });
+document.getElementById("profileBtn")?.addEventListener("click", ()=>{ SFX.tap(); showScreen("settings"); });
+let toastTimer;
+function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove("show"), 2600); }
+async function checkDailyProBonus(){ if(!currentUser || !isPro(currentUser)) return; const today = new Date().toISOString().slice(0,10); if(currentUser.lastProBonus === today) return; currentUser.xp = (currentUser.xp || 0) + 25; try{ await db.collection("users").doc(currentUser.uid).update({ lastProBonus: today, xp: firebase.firestore.FieldValue.increment(25) }); }catch(e){ console.error(e); } updateHeader(); const ov = document.getElementById("overlay"); document.getElementById("ovEmoji").textContent = "🎁"; document.getElementById("ovTitle").textContent = "Daily Pro Bonus!"; document.getElementById("ovSub").textContent = "+25 XP added to your account"; ov.classList.remove("hidden"); document.getElementById("ovPrimary").textContent = "Claim ✓"; document.getElementById("ovPrimary").onclick = ()=>{ ov.classList.add("hidden"); renderHome(); }; document.getElementById("ovHome").onclick = ()=>{ ov.classList.add("hidden"); }; SFX.win(); }
+
+let splashMinDone=false, splashAuthDone=false, splashHidden=false;
+function hideSplashIfReady(){ if(splashHidden || !splashMinDone || !splashAuthDone) return; splashHidden=true; const splash=document.getElementById("splash"); if(!splash) return; splash.classList.add("out"); setTimeout(()=> splash.classList.add("hidden"), 600); }
+function markSplashAuthDone(){ splashAuthDone=true; hideSplashIfReady(); }
+async function handleAuthChange(user){
+  if(!user){
+    if(banUnsub){ banUnsub(); banUnsub = null; }
+    currentUser = null;
+    hideBanScreen();
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+    return;
+  }
+
+  await user.reload().catch(()=>{});
+  if(!user.emailVerified){
+    markSplashAuthDone();
+    if(!window.__justCreated){
+      try{ await user.sendEmailVerification(); }catch(e){}
+      await auth.signOut();
+    }
+    currentUser = null;
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+    document.getElementById("loginVerifyHint").classList.remove("hidden");
+    toast("Email verify karo. Verification link inbox/spam mein check karo.");
+    return;
+  }
+
+  try{
+    const ref = db.collection("users").doc(user.uid);
+    let snap = await ref.get();
+    markSplashAuthDone();
+    if(!snap.exists || !snap.data().profileComplete){
+      const name = await askUsername("Complete your setup", "Choose a unique username (3–15 chars).");
+      if(!name){ await auth.signOut(); return; }
+      const clean = name.trim();
+      if(clean.length < 3 || clean.length > 15){ toast("Name must be 3-15 characters"); await auth.signOut(); return; }
+      const key = clean.toLowerCase();
+      const unameRef = db.collection("usernames").doc(key);
+      const unameSnap = await unameRef.get();
+      if(unameSnap.exists && unameSnap.data().uid !== user.uid){ toast("That name is taken"); await auth.signOut(); return; }
+      await ref.set({
+        uid: user.uid, name: clean, email: user.email,
+        xp: 0, pro: false, proUntil: 0, pic: null,
+        color: "#FF6B35", profileComplete: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      await unameRef.set({ uid: user.uid });
+      snap = await ref.get();
+    }
+    const data = snap.data();
+    currentUser = { uid: user.uid, xp: data.xp || 0, ...data };
+    if(data.banned){ showBanScreen(data.banReason); return; }
+    if(banUnsub) banUnsub();
+    banUnsub = ref.onSnapshot(docSnap=>{
+      if(!docSnap.exists) return;
+      const d = docSnap.data();
+      if(d.banned){ currentUser = { uid:user.uid, ...d }; showBanScreen(d.banReason); }
+      else {
+        hideBanScreen();
+        if(d.xp !== undefined && currentUser){ currentUser.xp = d.xp; currentUser.pro = d.pro; currentUser.proUntil = d.proUntil; updateHeader(); }
+      }
+    });
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    updateHeader();
+    renderHome();
+    showScreen("home");
+    checkDailyProBonus();
+  }catch(e){ markSplashAuthDone(); console.error("auth-state err:", e); toast("Couldn't load your profile: " + (e.code || e.message)); }
+}
+if(auth){ auth.onAuthStateChanged((user)=>{ handleAuthChange(user).catch(e=>console.error(e)).finally(markSplashAuthDone); }); }
+
+window.addEventListener("load", ()=>{ setTimeout(()=>{ splashMinDone=true; hideSplashIfReady(); }, 1200); setTimeout(()=>{ splashAuthDone=true; splashMinDone=true; hideSplashIfReady(); }, 6000); });
+
+// ---------- DELETE ACCOUNT ----------
+let delTimer = null;
+function closeDeleteModal(){
+  if(delTimer){ clearInterval(delTimer); delTimer = null; }
+  document.getElementById("deleteModal").classList.add("hidden");
+}
+document.getElementById("deleteAccBtn")?.addEventListener("click", ()=>{
+  if(!auth || !auth.currentUser){ toast("Login karke try karo"); return; }
+  const btn = document.getElementById("delConfirmBtn");
+  let left = 3;
+  btn.disabled = true;
+  btn.textContent = "Confirm (" + left + ")";
+  document.getElementById("deleteModal").classList.remove("hidden");
+  if(delTimer){ clearInterval(delTimer); }
+  delTimer = setInterval(()=>{
+    left--;
+    if(left > 0){ btn.textContent = "Confirm (" + left + ")"; }
+    else { clearInterval(delTimer); delTimer = null; btn.disabled = false; btn.textContent = "Confirm delete"; }
+  }, 1000);
+});
+document.getElementById("delCancelBtn")?.addEventListener("click", closeDeleteModal);
+document.getElementById("delConfirmBtn")?.addEventListener("click", async ()=>{
+  const btn = document.getElementById("delConfirmBtn");
+  if(btn.disabled) return;
+  const user = auth.currentUser;
+  if(!user){ closeDeleteModal(); toast("Login karke try karo"); return; }
+  btn.disabled = true;
+  btn.textContent = "Deleting...";
+  try{
+    const uid = user.uid;
+    const uRef = db.collection("users").doc(uid);
+    const uSnap = await uRef.get();
+    const key = (uSnap.exists && uSnap.data().name) ? String(uSnap.data().name).trim().toLowerCase() : null;
+    if(key){
+      const unameRef = db.collection("usernames").doc(key);
+      const unameSnap = await unameRef.get();
+      if(unameSnap.exists && unameSnap.data().uid === uid){ await unameRef.delete(); }
+    }
+    if(uSnap.exists){ await uRef.delete(); }
+    await user.delete();
+    closeDeleteModal();
+    if(banUnsub){ banUnsub(); banUnsub = null; }
+    currentUser = null;
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+    toast("Account delete ho gaya.");
+  }catch(e){
+    console.error("delete err:", e.code, e.message);
+    btn.disabled = false;
+    btn.textContent = "Confirm delete";
+    if(e.code === "auth/requires-recent-login"){ toast("Dobara login karo, phir delete karo"); }
+    else { toast("Delete nahi hua: " + (e.code || e.message)); }
+  }
+});
+</script>
+</body>
+</html>
