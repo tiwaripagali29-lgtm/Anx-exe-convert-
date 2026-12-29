@@ -5,7 +5,7 @@
   "main": "main.js",
   "author": "ANSH",
   "scripts": {
-    "build": "electron-builder --win nsis"
+    "build": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^35.0.0",
@@ -14,9 +14,20 @@
   "build": {
     "appId": "com.ansh.anxdesktop",
     "productName": "ANX Desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html"
+    ],
     "win": {
       "target": "nsis",
       "artifactName": "ANX-Desktop-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
     }
   }
 }
